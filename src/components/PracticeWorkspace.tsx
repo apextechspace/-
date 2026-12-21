@@ -56,9 +56,9 @@ export function PracticeWorkspace({
   const nextStage = currentIdx >= 0 ? book.stages[currentIdx + 1] ?? null : null;
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-8 md:py-10">
+    <div className="workspace-page practice-page mx-auto max-w-6xl px-6 py-8 md:py-10">
       {/* Breadcrumb & Heading */}
-      <div className="mb-8 flex flex-col justify-between gap-4 border-b border-[#E0E5DD] pb-6 md:flex-row md:items-end dark:border-[#23302B]">
+      <div className="workspace-heading mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div className="space-y-2">
           <button
             type="button"
@@ -88,7 +88,7 @@ export function PracticeWorkspace({
         <div
           role="tablist"
           aria-label="Practice mode"
-          className="inline-flex shrink-0 items-center gap-1 self-start rounded-lg bg-[#ECEFE9] p-1 md:self-auto dark:bg-[#18231E]"
+          className="workspace-mode-switch inline-flex shrink-0 items-center gap-1 self-start rounded-lg bg-[#ECEFE9] p-1 md:self-auto dark:bg-[#18231E]"
         >
           {MODE_TABS.map((tab) => {
             const Icon = tab.icon;
@@ -115,9 +115,9 @@ export function PracticeWorkspace({
       </div>
 
       {/* Two-Zone Educational Sandbox Layout */}
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Main Interactive Stage (65%–68%) */}
-        <div className="lg:col-span-8">
+        <div className="min-w-0 lg:col-span-8">
           {mode === 'study' && (
             <StudyStage
               stage={stage}
@@ -164,7 +164,7 @@ export function PracticeWorkspace({
         </div>
 
         {/* Control & Concept Deck Sidebar (32%–35%) */}
-        <aside className="space-y-6 lg:col-span-4">
+        <aside className="min-w-0 space-y-5 lg:col-span-4">
           {/* Mastery Checklist */}
           <div className="rounded-lg border border-[#E0E5DD] bg-white p-6 dark:border-[#23302B] dark:bg-[#141E1A]">
             <div className="flex items-center justify-between">

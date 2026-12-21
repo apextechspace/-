@@ -134,7 +134,7 @@ export function StudyStage({
   return (
     <div className="animate-settle space-y-8">
       {/* Interactive Text Canvas */}
-      <div className="rounded-lg border border-[#E0E5DD] bg-white p-6 sm:p-8 dark:border-[#23302B] dark:bg-[#141E1A]">
+      <div className="reading-surface rounded-lg border border-[#E0E5DD] bg-white p-4 sm:p-8 dark:border-[#23302B] dark:bg-[#141E1A]">
         {/* Toolbar row */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EBEEE9] pb-4 dark:border-[#23302B]">
           <div className="flex flex-wrap items-center gap-2">
@@ -230,7 +230,7 @@ export function StudyStage({
         {/* Primary Arabic Passage */}
         <div
           dir="rtl"
-          className={`font-arabic mt-7 text-right text-[#18221D] dark:text-[#F0F4F1] ${FONT_SCALE_CLASS[arabicFontScale]}`}
+          className={`arabic-reading font-arabic mt-7 text-right text-[#18221D] dark:text-[#F0F4F1] ${FONT_SCALE_CLASS[arabicFontScale]}`}
         >
           {arabicWords.map((word, idx) => {
             const isMasked =

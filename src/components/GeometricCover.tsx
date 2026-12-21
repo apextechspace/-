@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { BookOpen } from 'lucide-react';
 
 interface GeometricCoverProps {
@@ -17,6 +17,7 @@ export function GeometricCover({
   className = '',
 }: GeometricCoverProps) {
   const [imgFailed, setImgFailed] = useState(false);
+  const patternId = useId();
 
   if (imageSrc && !imgFailed) {
     return (
@@ -25,6 +26,8 @@ export function GeometricCover({
           src={imageSrc}
           alt={imageAlt || arabicTitle}
           referrerPolicy="no-referrer"
+          loading="lazy"
+          decoding="async"
           onError={() => setImgFailed(true)}
           className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
         />
@@ -54,7 +57,7 @@ export function GeometricCover({
       >
         <defs>
           <pattern
-            id={`motif-${variant}`}
+            id={patternId}
             width="80"
             height="80"
             patternUnits="userSpaceOnUse"
@@ -79,7 +82,7 @@ export function GeometricCover({
             )}
           </pattern>
         </defs>
-        <rect width="400" height="300" fill={`url(#motif-${variant})`} />
+        <rect width="400" height="300" fill={`url(#${patternId})`} />
       </svg>
 
       <div className="relative z-10 flex flex-col items-center gap-2 px-6 text-center">

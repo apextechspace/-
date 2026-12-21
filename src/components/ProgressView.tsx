@@ -106,8 +106,8 @@ export function ProgressView({
   };
 
   return (
-    <div className="mx-auto max-w-4xl px-6 py-10 md:py-14">
-      <div className="border-b border-[#E0E5DD] pb-6 dark:border-[#23302B]">
+    <div className="workspace-page narrow-page mx-auto max-w-4xl px-6 py-10 md:py-14">
+      <div className="workspace-heading">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs font-medium text-[#526058] dark:text-[#98A8A0]">
             {isSignedIn

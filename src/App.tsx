@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
 import { Moon, Sun } from 'lucide-react';
+import { BRAND } from './brand';
 import { ClassroomView } from './components/ClassroomView';
 import { LibraryView } from './components/LibraryView';
 import { PracticeWorkspace } from './components/PracticeWorkspace';
@@ -425,15 +426,17 @@ export default function App() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F8F9F6] text-[#18221D] transition-colors duration-200 dark:bg-[#0E1512] dark:text-[#EDF2EE]">
+    <div className="sanctuary-app flex min-h-screen flex-col text-[#18221D] transition-colors duration-200 dark:text-[#EDF2EE]">
       <TopBar
         activeRoute={activeRoute}
         onNavigate={handleNavigate}
         primaryActionLabel={dueStages.length > 0 ? `Review (${dueStages.length})` : 'Continue'}
         onPrimaryAction={handlePrimaryAction}
+        darkMode={progress.preferences.darkMode}
+        onToggleTheme={() => handleTogglePref('darkMode')}
       />
 
-      <main className="flex-1">
+      <main className="sanctuary-main flex-1">
         {activeRoute === 'library' && (
           <LibraryView
             books={MUTUN_BOOKS}
@@ -502,11 +505,11 @@ export default function App() {
       </main>
 
       {/* Quiet Editorial Footer */}
-      <footer className="mt-16 border-t border-[#E0E5DD] bg-[#F3F5F1] dark:border-[#23302B] dark:bg-[#0B110E]">
+      <footer className="sanctuary-footer mt-16 border-t border-[#E0E5DD] bg-[#F3F5F1] dark:border-[#23302B] dark:bg-[#0B110E]">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-6 py-8 sm:flex-row sm:items-center">
           <div className="space-y-1">
             <p className="font-display text-base font-semibold text-[#18221D] dark:text-[#EDF2EE]">
-              Al-Mutun
+              {BRAND.name} · <span className="font-arabic" lang="ar" dir="rtl">{BRAND.arabic}</span>
             </p>
             <p className="text-xs text-[#526058] dark:text-[#98A8A0]">
               {cloudUser

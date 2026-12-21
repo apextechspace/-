@@ -301,8 +301,8 @@ export function ClassroomView({
 
   if (!user) {
     return (
-      <div className="mx-auto max-w-3xl px-6 py-12 md:py-20">
-        <div className="border-b border-[#E0E5DD] pb-6 dark:border-[#23302B]">
+      <div className="workspace-page narrow-page mx-auto max-w-3xl px-6 py-12 md:py-20">
+        <div className="workspace-heading">
           <p className="text-xs font-medium text-[#526058] dark:text-[#98A8A0]">
             Study circles &amp; cloud sync
           </p>
@@ -311,7 +311,7 @@ export function ClassroomView({
           </h1>
         </div>
 
-        <div className="mt-8 rounded-lg border border-[#E0E5DD] bg-white p-8 sm:p-10 dark:border-[#23302B] dark:bg-[#141E1A]">
+        <div className="classroom-welcome mt-8 rounded-lg border border-[#E0E5DD] bg-white p-6 sm:p-10 dark:border-[#23302B] dark:bg-[#141E1A]">
           <span
             dir="rtl"
             className="font-arabic text-2xl text-[#14533C] dark:text-[#66BA95]"
@@ -383,9 +383,9 @@ export function ClassroomView({
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-10 md:py-14">
+    <div className="workspace-page mx-auto max-w-6xl px-6 py-10 md:py-14">
       {/* Account header */}
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E0E5DD] pb-6 dark:border-[#23302B]">
+      <div className="workspace-heading flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-medium text-[#526058] dark:text-[#98A8A0]">
             {user.displayName || 'Student'} <span aria-hidden="true">·</span>{' '}
