@@ -1,3 +1,5 @@
+import { PRAYER_BOOK } from './prayerBook';
+import { CURRICULUM } from './curriculum';
 import { MatnBook } from '../types';
 import { ADDITIONAL_BOOKS, NAWAWI_EXTRA_STAGES, USUL_EXTRA_STAGES } from './additionalBooks';
 import { HIGHER_LEVEL_BOOKS } from './higherLevelBooks';
@@ -607,7 +609,7 @@ export const MUTUN_BOOKS: MatnBook[] = [
     authorArabic: 'الإمام يحيى بن شرف النووي',
     scholarId: 'al-nawawi',
     discipline: 'Hadith',
-    mustawa: 2,
+    mustawa: 1,
     level: 'Foundational',
     description:
       'Imam al-Nawawi’s treasured collection of concise prophetic narrations forming the bedrock of sincerity, creed, and character.',
@@ -781,9 +783,13 @@ export const MUTUN_BOOKS: MatnBook[] = [
       ...NAWAWI_EXTRA_STAGES,
     ],
   },
+  PRAYER_BOOK,
   ...ADDITIONAL_BOOKS,
   ...HIGHER_LEVEL_BOOKS,
 ];
+
+const curriculumOrder = CURRICULUM.flatMap(level=>level.items).filter((item): item is string=>typeof item==='string');
+MUTUN_BOOKS.sort((a,b)=>curriculumOrder.indexOf(a.id)-curriculumOrder.indexOf(b.id));
 
 export function findBookAndStage(stageId: string): {
   book: MatnBook;

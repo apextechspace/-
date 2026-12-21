@@ -82,6 +82,7 @@ export function PracticeWorkspace({
           <p className="max-w-2xl text-sm text-[#526058] dark:text-[#A4B3AC]">
             {stage.summary}
           </p>
+          {book.sourceUrl && <div className="lesson-source"><a href={book.sourceUrl} target="_blank" rel="noopener noreferrer">{book.sourceLabel ?? 'Arabic source edition'} ↗</a><span>Translation and exercises awaiting scholarly review.</span></div>}
         </div>
 
         {/* Interactive Mode Segmented Switch */}

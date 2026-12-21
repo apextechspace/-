@@ -159,7 +159,7 @@ export const HIGHER_LEVEL_BOOKS: MatnBook[] = [
     authorArabic: 'محمد بن عبد الوهاب',
     scholarId: 'ibn-abd-al-wahhab',
     discipline: 'Aqidah',
-    mustawa: 3,
+    mustawa: 2,
     level: 'Intermediate',
     description:
       'The renowned compilation of Qur’anic verses and prophetic narrations establishing the right of Allah over His servants.',
@@ -352,7 +352,7 @@ export const HIGHER_LEVEL_BOOKS: MatnBook[] = [
     authorArabic: 'ابن هشام الأنصاري',
     scholarId: 'ibn-hisham',
     discipline: 'Grammar',
-    mustawa: 3,
+    mustawa: 4,
     level: 'Intermediate',
     description:
       'The bridge between Al-Ajurrumiyyah and advanced Arabic syntax, known for razor-sharp definitions and Qur’anic examples.',
@@ -446,7 +446,7 @@ export const HIGHER_LEVEL_BOOKS: MatnBook[] = [
     authorArabic: 'شيخ الإسلام ابن تيمية',
     scholarId: 'ibn-taymiyyah',
     discipline: 'Aqidah',
-    mustawa: 4,
+    mustawa: 3,
     level: 'Intermediate',
     description:
       'The classic balanced exposition of Sunni creed on Allah’s Names and Attributes—affirming what He affirmed without distortion, denial, or likeness.',
@@ -505,7 +505,7 @@ export const HIGHER_LEVEL_BOOKS: MatnBook[] = [
     authorArabic: 'الحافظ ابن حجر العسقلاني',
     scholarId: 'ibn-hajar',
     discipline: 'Hadith',
-    mustawa: 4,
+    mustawa: 5,
     level: 'Intermediate',
     description:
       'Ibn Hajar’s premier anthology of legal evidence hadith, organized by chapters of jurisprudence beginning with Purification.',
@@ -560,7 +560,7 @@ export const HIGHER_LEVEL_BOOKS: MatnBook[] = [
     authorArabic: 'الإمام أبو جعفر الطحاوي',
     scholarId: 'al-tahawi',
     discipline: 'Aqidah',
-    mustawa: 5,
+    mustawa: 4,
     level: 'Advanced',
     description:
       'One of the earliest and most universally accepted Sunni creed summaries articulating the belief of Ahl al-Sunnah wal-Jama’ah.',

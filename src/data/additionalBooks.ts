@@ -400,7 +400,7 @@ export const ADDITIONAL_BOOKS: MatnBook[] = [
     authorArabic: 'ابن آجرّوم الصنهاجي',
     scholarId: 'ibn-ajurrum',
     discipline: 'Grammar',
-    mustawa: 2,
+    mustawa: 3,
     level: 'Foundational',
     description:
       'The beloved primer of Arabic grammar (nahw) memorized by students worldwide as the gateway to reading classical texts with precision.',

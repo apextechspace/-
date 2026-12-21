@@ -55,9 +55,10 @@ export type BookId =
   | 'wasitiyyah'
   | 'bulugh-al-maram'
   | 'tahawiyyah'
-  | 'alfiyyah-ibn-malik';
+  | 'alfiyyah-ibn-malik'
+  | 'shurut-al-salah';
 
-export type Discipline = 'Aqidah' | 'Hadith' | 'Grammar' | 'Adab';
+export type Discipline = 'Aqidah' | 'Hadith' | 'Grammar' | 'Adab' | 'Fiqh';
 
 export type MustawaLevel = 1 | 2 | 3 | 4 | 5;
 
@@ -83,6 +84,8 @@ export interface MatnBook {
   level: 'Foundational' | 'Intermediate' | 'Advanced';
   description: string;
   coverImage?: string;
+  sourceUrl?: string;
+  sourceLabel?: string;
   motif: 'star' | 'arch' | 'lattice';
   stages: StageSection[];
 }

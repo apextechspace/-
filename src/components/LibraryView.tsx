@@ -6,6 +6,7 @@ import { Discipline, MatnBook, MustawaLevel, PracticeMode, StudentProgress } fro
 import { getOrCreateStageProgress, getRankInfo, getTodayKey } from '../utils/progress';
 import { BookEdition } from './BookEdition';
 import { ScholarDialog } from './ScholarDialog';
+import { CurriculumRoadmap } from './CurriculumRoadmap';
 
 interface LibraryViewProps {
   books: MatnBook[];
@@ -44,7 +45,7 @@ export function LibraryView({
 
   const [profileId, setProfileId] = useState<string | null>(null);
   const profile = profileId ? findScholarById(profileId) : undefined;
-  const [browseMode, setBrowseMode] = useState<'curriculum' | 'scholars'>('curriculum');
+  const [browseMode, setBrowseMode] = useState<'curriculum' | 'scholars' | 'path'>('curriculum');
   const [selectedLevel, setSelectedLevel] = useState<'All' | MustawaLevel>('All');
   const [selectedDiscipline, setSelectedDiscipline] = useState<'All' | Discipline>('All');
   const [selectedScholarId, setSelectedScholarId] = useState<string | null>(null);
@@ -54,7 +55,7 @@ export function LibraryView({
   const dailyPct = Math.min(100, Math.round(todayXp / Math.max(1, progress.dailyGoalXp) * 100));
   const masteryPct = Math.round(masteredStages / Math.max(1, totalStages) * 100);
 
-  const disciplines: ('All' | Discipline)[] = ['All', 'Aqidah', 'Hadith', 'Grammar', 'Adab'];
+  const disciplines: ('All' | Discipline)[] = ['All', 'Aqidah', 'Hadith', 'Grammar', 'Adab', 'Fiqh'];
   const levels: ('All' | MustawaLevel)[] = ['All', 1, 2, 3, 4, 5];
 
   const activeScholar = selectedScholarId ? findScholarById(selectedScholarId) : null;
@@ -142,12 +143,12 @@ export function LibraryView({
             <button type="button" className="gold-action" onClick={() => onStartStage(nextStage.id, 'study')}>
               <span>{progress.totalXp > 0 ? 'Continue learning' : 'Begin your journey'}</span><ArrowRight size={19} aria-hidden="true" />
             </button>
-            <button type="button" className="hero-quiet-action" onClick={() => document.getElementById('library-heading')?.scrollIntoView({behavior:'smooth',block:'start'})}>
-              Explore the library <ArrowDown size={16} aria-hidden="true"/>
+            <button type="button" className="hero-quiet-action" onClick={() => {setBrowseMode('path'); document.getElementById('library-heading')?.scrollIntoView({behavior:'smooth',block:'start'});}}>
+              Explore study path <ArrowDown size={16} aria-hidden="true"/>
             </button>
           </div>
           <div className="hero-meta">
-            <span><BookOpen size={15}/>{books.length} classical texts</span><span><GraduationCap size={16}/>5 levels</span><span><RotateCcw size={15}/>Spaced review</span>
+            <span><BookOpen size={15}/>{books.length} classical texts</span><span><GraduationCap size={16}/>Preparatory + 6 levels</span><span><RotateCcw size={15}/>Spaced review</span>
           </div>
         </div>
         <div className="hero-quote" aria-hidden="true"><div className="hero-medallion"><span lang="ar" dir="rtl">{BRAND.arabic}</span><div className="hero-seal-rule"/><small lang="ar" dir="rtl">ثَبَاتُ العِلْمِ</small></div></div>
@@ -185,16 +186,17 @@ export function LibraryView({
         <div className="section-heading">
           <div>
             <p className="small-label">THE CURRICULUM · <span lang="ar" dir="rtl">المتون العلمية</span></p>
-            <h2 id="library-heading">{browseMode === 'curriculum' ? 'The classical library' : 'Scholars of the texts'}</h2>
-            <p>{browseMode === 'curriculum' ? 'Explore beautifully bound editions, discover their authors, and choose your next passage.' : 'Meet the scholars behind the texts and discover their lives and works.'}</p>
+            <h2 id="library-heading">{browseMode === 'curriculum' ? 'The classical library' : browseMode === 'path' ? 'Your study path' : 'Scholars of the texts'}</h2>
+            <p>{browseMode === 'curriculum' ? 'Explore beautifully bound editions, discover their authors, and choose your next passage.' : browseMode === 'path' ? 'A progressive curriculum, from the preparatory stage through advanced hadith study.' : 'Meet the scholars behind the texts and discover their lives and works.'}</p>
           </div>
           <div className="view-switch" role="tablist" aria-label="Browse mode">
+            <button type="button" role="tab" aria-selected={browseMode==='path'} className={browseMode==='path'?'selected':''} onClick={()=>setBrowseMode('path')}><GraduationCap size={16}/>Study path</button>
             <button type="button" role="tab" aria-selected={browseMode==='curriculum'} className={browseMode==='curriculum'?'selected':''} onClick={()=>setBrowseMode('curriculum')}><BookOpen size={16}/>Texts <span>{books.length}</span></button>
             <button type="button" role="tab" aria-selected={browseMode==='scholars'} className={browseMode==='scholars'?'selected':''} onClick={()=>setBrowseMode('scholars')}><GraduationCap size={16}/>Scholars <span>{SCHOLARS.length}</span></button>
           </div>
         </div>
 
-        <div className="library-controls">
+        {browseMode!=='path' && <div className="library-controls">
           <div className="control-top">
             <div className="discipline-filters" role="tablist" aria-label="Filter by discipline">
               {disciplines.map((d)=><button key={d} type="button" role="tab" aria-selected={selectedDiscipline===d} className={selectedDiscipline===d?'selected':''} onClick={()=>setSelectedDiscipline(d)}>{d === 'All' ? 'All disciplines' : d}</button>)}
@@ -206,9 +208,9 @@ export function LibraryView({
             <div className="level-filters">{levels.map(lvl=><button key={String(lvl)} type="button" aria-pressed={selectedLevel===lvl} className={selectedLevel===lvl?'selected':''} onClick={()=>setSelectedLevel(lvl)}>{lvl==='All'?'All levels':MUSTAWA_LABELS[lvl].en}</button>)}</div>
           </div>}
           {(hasFilters || activeScholar) && <div className="filter-summary"><span>{activeScholar ? 'Works by '+activeScholar.name : browseMode==='curriculum' ? filteredBooks.length+(filteredBooks.length===1?' matching text':' matching texts') : filteredScholars.length+(filteredScholars.length===1?' matching scholar':' matching scholars')}</span><button type="button" onClick={clearAllFilters}><X size={13}/> Clear filters</button></div>}
-        </div>
+        </div>}
 
-        {browseMode==='scholars' ? (
+        {browseMode==='path' ? <CurriculumRoadmap books={books} progress={progress} onStudy={(stageId)=>onStartStage(stageId,'study')}/> : browseMode==='scholars' ? (
           filteredScholars.length===0 ? <div className="empty-library"><GraduationCap size={34}/><h3>No scholars found</h3><p>Try changing your search or filters.</p><button type="button" className="primary-action" onClick={clearAllFilters}>Clear filters</button></div> :
           <div className="scholar-grid">
             {filteredScholars.map((scholar)=>{

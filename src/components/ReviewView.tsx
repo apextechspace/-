@@ -125,7 +125,7 @@ export function ReviewView({
         </div>
 
         <div className="mt-4 flex flex-wrap items-center gap-1 rounded-lg bg-[#ECEFE9] p-1 sm:inline-flex dark:bg-[#18231E]">
-          {(['All', 'Aqidah', 'Hadith', 'Grammar', 'Adab'] as const).map((scope) => (
+          {(['All', 'Aqidah', 'Hadith', 'Grammar', 'Adab', 'Fiqh'] as const).map((scope) => (
             <button
               key={scope}
               type="button"

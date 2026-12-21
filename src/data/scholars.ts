@@ -7,27 +7,27 @@ export const MUSTAWA_LABELS: Record<
   1: {
     en: 'Level 1',
     ar: 'المُستَوَى الأَوَّلُ',
-    subtitle: 'Foundational Creed Primers',
+    subtitle: 'Foundations of Creed & Hadith',
   },
   2: {
     en: 'Level 2',
     ar: 'المُستَوَى الثَّانِي',
-    subtitle: 'Core Hadith, Adab & Grammar',
+    subtitle: 'Worship, Tajwid, Tawhid & Adab',
   },
   3: {
     en: 'Level 3',
     ar: 'المُستَوَى الثَّالِثُ',
-    subtitle: 'Intermediate Tawhid, Hadith & Nahw',
+    subtitle: 'Intermediate Hadith, Nahw & Creed',
   },
   4: {
     en: 'Level 4',
     ar: 'المُستَوَى الرَّابِعُ',
-    subtitle: 'Classical Creed & Fiqh Narrations',
+    subtitle: 'Legal Theory, Inheritance & Creed',
   },
   5: {
     en: 'Level 5',
     ar: 'المُستَوَى الخَامِسُ',
-    subtitle: 'Advanced Syntheses & Poetry',
+    subtitle: 'Advanced Fiqh, Hadith & Grammar',
   },
 };
 
@@ -39,7 +39,7 @@ export const SCHOLARS: ScholarProfile[] = [
     era: '1115–1206 AH',
     origin: 'Uyaynah · Dir’iyyah',
     bio: 'Author of the most widely memorized beginner treatises in Tawhid and Creed, prized for concise clarity anchored directly in Qur’an and Sunnah.',
-    disciplines: ['Aqidah'],
+    disciplines: ['Aqidah', 'Fiqh'],
   },
   {
     id: 'al-nawawi',
