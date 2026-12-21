@@ -202,7 +202,7 @@ export function LibraryView({
             <span className="level-label">Study level</span>
             <div className="level-filters">{levels.map(lvl=><button key={String(lvl)} type="button" aria-pressed={selectedLevel===lvl} className={selectedLevel===lvl?'selected':''} onClick={()=>setSelectedLevel(lvl)}>{lvl==='All'?'All levels':MUSTAWA_LABELS[lvl].en}</button>)}</div>
           </div>}
-          {(hasFilters || activeScholar) && <div className="filter-summary"><span>{activeScholar ? 'Works by '+activeScholar.name : browseMode==='curriculum' ? filteredBooks.length+' matching texts' : filteredScholars.length+' matching scholars'}</span><button type="button" onClick={clearAllFilters}><X size={13}/> Clear filters</button></div>}
+          {(hasFilters || activeScholar) && <div className="filter-summary"><span>{activeScholar ? 'Works by '+activeScholar.name : browseMode==='curriculum' ? filteredBooks.length+(filteredBooks.length===1?' matching text':' matching texts') : filteredScholars.length+(filteredScholars.length===1?' matching scholar':' matching scholars')}</span><button type="button" onClick={clearAllFilters}><X size={13}/> Clear filters</button></div>}
         </div>
 
         {browseMode==='scholars' ? (

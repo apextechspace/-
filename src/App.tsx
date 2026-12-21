@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
 import { Moon, Sun } from 'lucide-react';
 import { BRAND } from './brand';
@@ -113,6 +113,11 @@ export default function App() {
     saveProgress(progress);
   }, [progress]);
 
+  // Scroll once the destination's content has been committed to the DOM.
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [activeRoute, selectedStageId]);
+
   // Listen for Firebase Auth session changes and hydrate cloud progress
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
@@ -220,12 +225,12 @@ export default function App() {
     setSelectedStageId(stageId);
     setPracticeMode(mode);
     setActiveRoute('practice');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
   const handleNavigate = (route: ActiveRoute) => {
     setActiveRoute(route);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
   const handlePrimaryAction = () => {
