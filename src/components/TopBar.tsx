@@ -25,8 +25,7 @@ export function TopBar({ activeRoute, onNavigate, primaryActionLabel, onPrimaryA
       <header className="sanctuary-header">
         <div className="sanctuary-nav">
           <button type="button" className="brand-lockup" onClick={() => onNavigate('library')} aria-label={BRAND.name + ' home'}>
-            <span className="brand-seal" aria-hidden="true"><span className="brand-seal-inner">ر</span></span>
-            <span className="brand-wordmark"><span>{BRAND.name}</span><span className="brand-arabic" lang="ar" dir="rtl">{BRAND.arabic}</span></span>
+            <span className="brand-calligraphy" aria-hidden="true" lang="ar" dir="rtl">{BRAND.arabic}</span><span className="brand-wordmark"><span>{BRAND.name}</span><span className="brand-subtitle">MEMORIZE · REVISIT</span></span>
           </button>
           <nav className="desktop-nav" aria-label="Primary navigation">
             {NAV_ITEMS.map(({id, label, icon: Icon}) => (

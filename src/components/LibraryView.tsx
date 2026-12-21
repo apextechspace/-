@@ -4,7 +4,8 @@ import { BRAND } from '../brand';
 import { findScholarById, MUSTAWA_LABELS, SCHOLARS } from '../data/scholars';
 import { Discipline, MatnBook, MustawaLevel, PracticeMode, StudentProgress } from '../types';
 import { getOrCreateStageProgress, getRankInfo, getTodayKey } from '../utils/progress';
-import { GeometricCover } from './GeometricCover';
+import { BookEdition } from './BookEdition';
+import { ScholarDialog } from './ScholarDialog';
 
 interface LibraryViewProps {
   books: MatnBook[];
@@ -41,6 +42,8 @@ export function LibraryView({
       .find((s) => (progress.stageProgress[s.id]?.masteryLevel ?? 0) < 3) ??
     books[0].stages[0];
 
+  const [profileId, setProfileId] = useState<string | null>(null);
+  const profile = profileId ? findScholarById(profileId) : undefined;
   const [browseMode, setBrowseMode] = useState<'curriculum' | 'scholars'>('curriculum');
   const [selectedLevel, setSelectedLevel] = useState<'All' | MustawaLevel>('All');
   const [selectedDiscipline, setSelectedDiscipline] = useState<'All' | Discipline>('All');
@@ -147,7 +150,7 @@ export function LibraryView({
             <span><BookOpen size={15}/>{books.length} classical texts</span><span><GraduationCap size={16}/>5 levels</span><span><RotateCcw size={15}/>Spaced review</span>
           </div>
         </div>
-        <div className="hero-quote" aria-hidden="true"><span lang="ar" dir="rtl">{BRAND.arabic}</span><small>ثَبَاتُ العِلْمِ</small></div>
+        <div className="hero-quote" aria-hidden="true"><div className="hero-medallion"><span lang="ar" dir="rtl">{BRAND.arabic}</span><div className="hero-seal-rule"/><small lang="ar" dir="rtl">ثَبَاتُ العِلْمِ</small></div></div>
       </section>
 
       <section className="journey-strip" aria-label="Study summary">
@@ -183,7 +186,7 @@ export function LibraryView({
           <div>
             <p className="small-label">THE CURRICULUM · <span lang="ar" dir="rtl">المتون العلمية</span></p>
             <h2 id="library-heading">{browseMode === 'curriculum' ? 'The classical library' : 'Scholars of the texts'}</h2>
-            <p>{browseMode === 'curriculum' ? 'Choose a text, a discipline, or your level of study.' : 'Discover the scholars and explore their works in the library.'}</p>
+            <p>{browseMode === 'curriculum' ? 'Explore beautifully bound editions, discover their authors, and choose your next passage.' : 'Meet the scholars behind the texts and discover their lives and works.'}</p>
           </div>
           <div className="view-switch" role="tablist" aria-label="Browse mode">
             <button type="button" role="tab" aria-selected={browseMode==='curriculum'} className={browseMode==='curriculum'?'selected':''} onClick={()=>setBrowseMode('curriculum')}><BookOpen size={16}/>Texts <span>{books.length}</span></button>
@@ -214,7 +217,7 @@ export function LibraryView({
                 <div className="scholar-emblem"><span lang="ar" dir="rtl">{scholar.arabicName.split(' ').slice(0,2).join(' ')}</span></div>
                 <p className="small-label">{scholar.era} · {scholar.origin}</p><h3>{scholar.name}</h3>
                 <p className="scholar-arabic" lang="ar" dir="rtl">{scholar.arabicName}</p><p className="scholar-bio">{scholar.bio}</p>
-                <div className="scholar-actions"><span>{scholarBooks.length} {scholarBooks.length===1?'text':'texts'}</span><button type="button" onClick={()=>handleBrowseScholar(scholar.id)}>View texts <ArrowRight size={15}/></button></div>
+                <div className="scholar-actions"><button type="button" className="scholar-profile-link" onClick={()=>setProfileId(scholar.id)}>Read biography <ArrowRight size={15}/></button><button type="button" onClick={()=>handleBrowseScholar(scholar.id)}>{scholarBooks.length} {scholarBooks.length===1?'text':'texts'}</button></div>
               </article>
             })}
           </div>
@@ -230,13 +233,9 @@ export function LibraryView({
               const listedStages=matchingBook.stages;
               const firstStage=listedStages.find(s=>(progress.stageProgress[s.id]?.masteryLevel??0)<3) ?? listedStages[0];
               return <article className="book-card" key={book.id}>
-                <div className="book-cover-frame group">
-                  <GeometricCover variant={book.motif} arabicTitle={book.arabicTitle} imageSrc={book.coverImage} imageAlt={book.title} className="book-cover"/>
-                  <span className="cover-level">{MUSTAWA_LABELS[book.mustawa].en}</span>
-                  <span className="cover-discipline">{book.discipline}</span>
-                </div>
+                <BookEdition book={book}/>
                 <div className="book-info">
-                  <div className="book-text"><h3>{book.title}</h3><button type="button" className="author-link" onClick={()=>handleBrowseScholar(book.scholarId)}>{book.author}</button><p className="book-description">{book.description}</p></div>
+                  <div className="book-text"><h3>{book.title}</h3><button type="button" className="author-link" onClick={()=>setProfileId(book.scholarId)}>{book.author}<ArrowRight size={13} aria-hidden="true"/></button><p className="book-description">{book.description}</p></div>
                   <div className="book-progress"><div className="book-progress-info"><span>{completedCount}/{book.stages.length} mastered</span><strong>{pct}%</strong></div><div className="journey-meter" role="progressbar" aria-label={book.title+' mastery'} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><span style={{width:pct+'%'}}/></div></div>
                   <div className="book-actions">
                     <button type="button" className="book-start" onClick={()=>onStartStage(firstStage.id,'study')}>{completedCount>0?'Continue':'Start study'}<ArrowRight size={16}/></button>
@@ -254,6 +253,7 @@ export function LibraryView({
           </div>
         )}
       </section>
+      {profile && <ScholarDialog key={profile.id} scholar={profile} books={books.filter(b=>b.scholarId===profile.id)} onClose={()=>setProfileId(null)} onBrowse={()=>{setProfileId(null);handleBrowseScholar(profile.id);}}/>}
     </div>
   );
 }
