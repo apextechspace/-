@@ -521,6 +521,7 @@ export default function App() {
                 ? 'Structured memorization for foundational Islamic texts. Synced to your account.'
                 : 'Structured memorization for foundational Islamic texts. Progress is saved in your browser.'}
             </p>
+            <p className="ktyra-dedication">A product of <strong>KTYRA TECHNOLOGIES</strong> — for the Ummah.</p>
           </div>
 
           <button

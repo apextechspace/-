@@ -544,3 +544,8 @@ html { scroll-padding-top: 94px; }
 }
 @media(max-width:350px) { .brand-subtitle{display:none;} .brand-calligraphy{min-width:56px;font-size:28px;height:39px;} .brand-wordmark{font-size:20px;} .edition-scene{height:310px;} }
 @media(prefers-reduced-motion:reduce){.edition-book{transition:none;}.edition-turn:hover .edition-book{transform:rotateY(-10deg) rotateZ(-3deg);} .edition-turn.is-turned .edition-book{transform:rotateY(180deg);}}
+
+/* A dedication to the Ummah, with restrained parent-brand attribution. */
+.hero-kicker strong { color:#f4d59c; font-weight:800; }
+.ktyra-dedication { font-size:11px; line-height:1.6; color:var(--rus-muted); margin-top:7px; }
+.ktyra-dedication strong { color:var(--rus-emerald); font-weight:800; letter-spacing:.03em; }

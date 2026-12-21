@@ -135,7 +135,7 @@ export function LibraryView({
           <div className="hero-veil" />
         </div>
         <div className="hero-content">
-          <div className="hero-kicker"><span className="hero-kicker-dot"/> A home for the student of knowledge</div>
+          <div className="hero-kicker"><span className="hero-kicker-dot"/> <span>A product of <strong>KTYRA TECHNOLOGIES</strong> — for the Ummah</span></div>
           <h1 id="hero-title">Knowledge,<br/><em>rooted in memory.</em></h1>
           <p>Read, memorize and revisit the classical texts of Islam. Follow a guided path from foundational knowledge to advanced study, one passage at a time.</p>
           <div className="hero-buttons">
