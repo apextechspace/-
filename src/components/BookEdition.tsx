@@ -3,6 +3,7 @@ import { RotateCw, BookOpen } from 'lucide-react';
 import type { BookId, MatnBook } from '../types';
 
 const BINDINGS: Record<BookId, { leather: string; dark: string; foil: string; shelf: string }> = {
+  'tuhfat-al-atfal': { leather:'#255c65', dark:'#123139', foil:'#f0d6a0', shelf:'#b7d0c9' },
   'shurut-al-salah': { leather:'#695644', dark:'#33291e', foil:'#efd3a4', shelf:'#d9c8ad' },
   'usul-al-thalatha': { leather:'#285341', dark:'#112c23', foil:'#efcf8b', shelf:'#b5c4ab' },
   'qawaid-al-arba': { leather:'#6e3734', dark:'#381714', foil:'#efcb96', shelf:'#d5b5a3' },

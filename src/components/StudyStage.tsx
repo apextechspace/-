@@ -70,10 +70,11 @@ export function StudyStage({
     };
   }, [stage.id]);
 
-  const arabicWords = useMemo(() => {
+  const arabicLines = useMemo(() => {
     const text = showTashkeel ? stage.arabicText : removeTashkeel(stage.arabicText);
-    return text.split(/\s+/).filter(Boolean);
+    return text.split(/\n+/).map(line => line.split(/\s+/).filter(Boolean));
   }, [stage.arabicText, showTashkeel]);
+  const arabicWords = useMemo(() => arabicLines.flat(), [arabicLines]);
 
   const evidenceDisplay = useMemo(() => {
     if (!stage.evidenceArabic) return '';
@@ -128,7 +129,7 @@ export function StudyStage({
   };
 
   const hiddenCount = arabicWords.filter(
-    (_, idx) => shouldHideWord(idx, hidePct, arabicWords.length) && !peekedIndices.has(idx)
+    (word, idx) => word !== '۞' && shouldHideWord(idx, hidePct, arabicWords.length) && !peekedIndices.has(idx)
   ).length;
 
   return (
@@ -223,6 +224,7 @@ export function StudyStage({
           </div>
         </div>
 
+        {stage.id.startsWith('tuhfa-') && <p className="mt-3 text-xs text-[#526058] dark:text-[#98A8A0]">Browser audio is synthetic reading, not verified Tajwid recitation. Learn pronunciation with a teacher.</p>}
         {speechNote && (
           <p className="mt-3 text-xs text-[#526058] dark:text-[#98A8A0]">{speechNote}</p>
         )}
@@ -232,7 +234,11 @@ export function StudyStage({
           dir="rtl"
           className={`arabic-reading font-arabic mt-7 text-right text-[#18221D] dark:text-[#F0F4F1] ${FONT_SCALE_CLASS[arabicFontScale]}`}
         >
-          {arabicWords.map((word, idx) => {
+          {arabicLines.map((line, lineIdx) => (
+            <div key={lineIdx} className={arabicLines.length > 1 ? 'mb-3 last:mb-0' : undefined}>
+          {line.map((word, wordIdx) => {
+            const idx = arabicLines.slice(0, lineIdx).reduce((n, words) => n + words.length, 0) + wordIdx;
+            if (word === '۞') return <span key={idx} aria-hidden="true" className="inline-block px-2 text-[#997332]">۞</span>;
             const isMasked =
               shouldHideWord(idx, hidePct, arabicWords.length) && !peekedIndices.has(idx);
             const wasPeeked =
@@ -266,6 +272,8 @@ export function StudyStage({
               </button>
             );
           })}
+            </div>
+          ))}
         </div>
 
         {/* Progressive Word Hide Slider (Ikhfa') + First-letter cue option */}
@@ -350,12 +358,12 @@ export function StudyStage({
         {(showTransliteration || showTranslation) && (
           <div className="mt-6 space-y-4 border-t border-[#EBEEE9] pt-6 dark:border-[#23302B]">
             {showTransliteration && (
-              <p className="text-sm leading-relaxed text-[#526058] italic dark:text-[#A4B3AC]">
+              <p className="whitespace-pre-line text-sm leading-relaxed text-[#526058] italic dark:text-[#A4B3AC]">
                 {stage.transliteration}
               </p>
             )}
             {showTranslation && (
-              <p className="text-[15px] leading-relaxed text-[#2C3932] dark:text-[#D9E2DC]">
+              <p className="whitespace-pre-line text-[15px] leading-relaxed text-[#2C3932] dark:text-[#D9E2DC]">
                 {stage.englishTranslation}
               </p>
             )}

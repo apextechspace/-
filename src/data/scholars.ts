@@ -33,6 +33,16 @@ export const MUSTAWA_LABELS: Record<
 
 export const SCHOLARS: ScholarProfile[] = [
   {
+    id: 'al-jamzuri',
+    name: 'Shaykh Sulayman ibn Husayn al-Jamzuri',
+    arabicName: 'الشَّيْخُ سُلَيْمَانُ بْنُ حُسَيْنٍ الْجَمْزُورِيُّ',
+    era: 'Born in the 1160s AH; exact death date uncertain',
+    origin: 'Tanta, Egypt',
+    bio: 'Egyptian Quran recitation scholar and Shafi’i jurist, born in Tanta in Rabi al-Awwal in the 1160s AH. He studied recitation with Nur al-Din Ali al-Mihi and composed Tuhfat al-Atfal, a 61-verse tajwid primer, in 1198 AH. He also wrote a commentary, Fath al-Aqfal. His precise death date is not established.',
+    disciplines: ['Tajwid'],
+  },
+
+  {
     id: 'ibn-abd-al-wahhab',
     name: 'Shaykh Muhammad ibn Abd al-Wahhab',
     arabicName: 'الشَّيخُ مُحَمَّدُ بنُ عَبدِ الوَهَّابِ',

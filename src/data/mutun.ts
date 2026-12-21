@@ -1,3 +1,4 @@
+import { TUHFA_BOOK } from './tuhfaBook';
 import { PRAYER_BOOK } from './prayerBook';
 import { CURRICULUM } from './curriculum';
 import { MatnBook } from '../types';
@@ -783,6 +784,7 @@ export const MUTUN_BOOKS: MatnBook[] = [
       ...NAWAWI_EXTRA_STAGES,
     ],
   },
+  TUHFA_BOOK,
   PRAYER_BOOK,
   ...ADDITIONAL_BOOKS,
   ...HIGHER_LEVEL_BOOKS,

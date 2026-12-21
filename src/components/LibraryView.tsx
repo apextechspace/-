@@ -55,7 +55,7 @@ export function LibraryView({
   const dailyPct = Math.min(100, Math.round(todayXp / Math.max(1, progress.dailyGoalXp) * 100));
   const masteryPct = Math.round(masteredStages / Math.max(1, totalStages) * 100);
 
-  const disciplines: ('All' | Discipline)[] = ['All', 'Aqidah', 'Hadith', 'Grammar', 'Adab', 'Fiqh'];
+  const disciplines: ('All' | Discipline)[] = ['All', 'Aqidah', 'Hadith', 'Grammar', 'Adab', 'Fiqh', 'Tajwid'];
   const levels: ('All' | MustawaLevel)[] = ['All', 1, 2, 3, 4, 5];
 
   const activeScholar = selectedScholarId ? findScholarById(selectedScholarId) : null;

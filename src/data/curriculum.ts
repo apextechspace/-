@@ -57,16 +57,7 @@ export const CURRICULUM: CurriculumLevel[] = [
     "focus": "Worship & recitation",
     "summary": "Strengthen tawhid, the practice of prayer, Quranic recitation and the manners of seeking knowledge.",
     "items": [
-      {
-        "id": "tuhfat-al-atfal",
-        "title": "Tuhfat al-Atfal",
-        "arabicTitle": "تحفة الأطفال",
-        "author": "Sulayman al-Jamzuri",
-        "authorArabic": "سليمان الجمزوري",
-        "discipline": "Tajwid",
-        "description": "A foundational poem on the rules of Quranic recitation.",
-        "source": "https://islamhouse.com/ar/books/2101"
-      },
+      "tuhfat-al-atfal",
       "shurut-al-salah",
       "kitab-al-tawhid",
       "hilyat-talib-al-ilm"

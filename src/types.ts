@@ -56,9 +56,10 @@ export type BookId =
   | 'bulugh-al-maram'
   | 'tahawiyyah'
   | 'alfiyyah-ibn-malik'
-  | 'shurut-al-salah';
+  | 'shurut-al-salah'
+  | 'tuhfat-al-atfal';
 
-export type Discipline = 'Aqidah' | 'Hadith' | 'Grammar' | 'Adab' | 'Fiqh';
+export type Discipline = 'Aqidah' | 'Hadith' | 'Grammar' | 'Adab' | 'Fiqh' | 'Tajwid';
 
 export type MustawaLevel = 1 | 2 | 3 | 4 | 5;
 

@@ -11,6 +11,22 @@ export interface ScholarBiography {
   source2?: string;
 }
 export const SCHOLAR_BIOGRAPHIES: Record<string, ScholarBiography> = {
+  "al-jamzuri": {
+    "fullName": "Sulayman ibn Husayn ibn Muhammad al-Jamzuri",
+    "born": "Rabi al-Awwal, 1163–1169 AH (approximate range)",
+    "birthplace": "Tanta, Egypt",
+    "died": "Exact date uncertain",
+    "story": "Al-Jamzuri was an Egyptian scholar of Quranic recitation and a Shafi’i jurist. His own account dates his birth to the 1160s AH. He studied with Nur al-Din Ali al-Mihi, to whom he credits the teaching behind his famous primer. He completed the 61-verse Tuhfat al-Atfal in 1198 AH and later wrote a commentary. His other works address Quranic readings. The precise year of his death is not securely documented.",
+    "works": [
+      "Tuhfat al-Atfal",
+      "Fath al-Aqfal bi Sharh Tuhfat al-Atfal",
+      "Kanz al-Ma’ani",
+      "Al-Fath al-Rahmani"
+    ],
+    "sourceName": "University of the Holy Quran and Islamic Sciences · research biography (Arabic)",
+    "sourceUrl": "https://quran-unv.edu.sd/public/includes/magazines/pdf/3_50_16.pdf#page=34",
+    "source2": "https://www.alukah.net/culture/0/91308/"
+  },
   "ibn-abd-al-wahhab": {
     "fullName": "Muhammad ibn Abd al-Wahhab ibn Sulayman al-Tamimi",
     "born": "1115 AH / c. 1703 CE",
