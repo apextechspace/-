@@ -1,0 +1,445 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidJoinCode(code) {
+      return code is string && code.size() >= 6 && code.size() <= 8 && code.matches('^[A-Z0-9]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isClassroomTeacher(classroomId) {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/classrooms/$(classroomId)) &&
+        get(/databases/$(database)/documents/classrooms/$(classroomId)).data.teacherId == request.auth.uid;
+    }
+
+    function isClassroomMember(classroomId) {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/classrooms/$(classroomId)/members/$(request.auth.uid)) ||
+        isClassroomTeacher(classroomId)
+      );
+    }
+
+    // Validation Blueprints
+    function isValidUserProgress(data, userId) {
+      return data.keys().hasAll([
+        'userId',
+        'displayName',
+        'email',
+        'totalXp',
+        'streakDays',
+        'bestStreakDays',
+        'lastActiveDate',
+        'dailyGoalXp',
+        'dailyGoalPassages',
+        'celebratedMilestones',
+        'stageProgress',
+        'stageNotes',
+        'activityLog',
+        'preferences',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'userId',
+        'displayName',
+        'email',
+        'totalXp',
+        'streakDays',
+        'bestStreakDays',
+        'lastActiveDate',
+        'dailyGoalXp',
+        'dailyGoalPassages',
+        'celebratedMilestones',
+        'stageProgress',
+        'stageNotes',
+        'activityLog',
+        'preferences',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.userId is string &&
+      data.userId == userId &&
+      data.userId == request.auth.uid &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+      data.email is string && data.email.size() <= 160 &&
+      data.totalXp is number && data.totalXp >= 0 && data.totalXp <= 1000000 &&
+      data.streakDays is number && data.streakDays >= 0 && data.streakDays <= 10000 &&
+      data.bestStreakDays is number && data.bestStreakDays >= 0 && data.bestStreakDays <= 10000 &&
+      data.lastActiveDate is string && data.lastActiveDate.size() <= 16 &&
+      data.dailyGoalXp is number && data.dailyGoalXp >= 30 && data.dailyGoalXp <= 1000 &&
+      data.dailyGoalPassages is number && data.dailyGoalPassages >= 1 && data.dailyGoalPassages <= 20 &&
+      data.celebratedMilestones is list &&
+      data.celebratedMilestones.size() <= 10 &&
+      (data.celebratedMilestones.size() == 0 || data.celebratedMilestones[0] is number) &&
+      data.stageProgress is map && data.stageProgress.size() <= 120 &&
+      data.stageNotes is map && data.stageNotes.size() <= 120 &&
+      data.activityLog is map && data.activityLog.size() <= 400 &&
+      data.preferences is map && data.preferences.size() <= 12 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidEnrollment(data, userId, classroomId) {
+      return data.keys().hasAll([
+        'userId',
+        'classroomId',
+        'title',
+        'bookId',
+        'joinCode',
+        'role',
+        'joinedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'userId',
+        'classroomId',
+        'title',
+        'bookId',
+        'joinCode',
+        'role',
+        'joinedAt'
+      ]) &&
+      data.userId is string && isValidId(data.userId) && data.userId == userId && data.userId == request.auth.uid &&
+      data.classroomId is string && isValidId(data.classroomId) && data.classroomId == classroomId &&
+      data.title is string && data.title.size() >= 2 && data.title.size() <= 80 &&
+      data.bookId is string && isValidId(data.bookId) &&
+      data.joinCode is string && isValidJoinCode(data.joinCode) &&
+      data.role is string && data.role in ['teacher', 'student'] &&
+      data.joinedAt is timestamp;
+    }
+
+    function isValidClassroom(data) {
+      return data.keys().hasAll([
+        'title',
+        'description',
+        'bookId',
+        'joinCode',
+        'teacherId',
+        'teacherName',
+        'memberCount',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'title',
+        'description',
+        'bookId',
+        'joinCode',
+        'teacherId',
+        'teacherName',
+        'memberCount',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.title is string && data.title.size() >= 2 && data.title.size() <= 80 &&
+      data.description is string && data.description.size() <= 240 &&
+      data.bookId is string && isValidId(data.bookId) &&
+      data.joinCode is string && isValidJoinCode(data.joinCode) &&
+      data.teacherId is string && isValidId(data.teacherId) &&
+      data.teacherName is string && data.teacherName.size() >= 1 && data.teacherName.size() <= 80 &&
+      data.memberCount is number && data.memberCount >= 0 && data.memberCount <= 500 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidClassroomCode(data, joinCode) {
+      return data.keys().hasAll([
+        'joinCode',
+        'classroomId',
+        'teacherId',
+        'title',
+        'bookId',
+        'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'joinCode',
+        'classroomId',
+        'teacherId',
+        'title',
+        'bookId',
+        'createdAt'
+      ]) &&
+      data.joinCode is string && isValidJoinCode(data.joinCode) && data.joinCode == joinCode &&
+      data.classroomId is string && isValidId(data.classroomId) &&
+      data.teacherId is string && isValidId(data.teacherId) && data.teacherId == request.auth.uid &&
+      data.title is string && data.title.size() >= 2 && data.title.size() <= 80 &&
+      data.bookId is string && isValidId(data.bookId) &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidClassroomMember(data, classroomId, memberId) {
+      return data.keys().hasAll([
+        'userId',
+        'classroomId',
+        'displayName',
+        'role',
+        'totalXp',
+        'streakDays',
+        'masteredCount',
+        'joinedAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'userId',
+        'classroomId',
+        'displayName',
+        'role',
+        'totalXp',
+        'streakDays',
+        'masteredCount',
+        'joinedAt',
+        'updatedAt'
+      ]) &&
+      data.userId is string && isValidId(data.userId) && data.userId == memberId &&
+      data.classroomId is string && isValidId(data.classroomId) && data.classroomId == classroomId &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+      data.role is string && data.role in ['teacher', 'student'] &&
+      data.totalXp is number && data.totalXp >= 0 && data.totalXp <= 1000000 &&
+      data.streakDays is number && data.streakDays >= 0 && data.streakDays <= 10000 &&
+      data.masteredCount is number && data.masteredCount >= 0 && data.masteredCount <= 500 &&
+      data.joinedAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidAnnouncement(data, classroomId) {
+      return data.keys().hasAll([
+        'classroomId',
+        'authorId',
+        'authorName',
+        'title',
+        'body',
+        'stageId',
+        'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'classroomId',
+        'authorId',
+        'authorName',
+        'title',
+        'body',
+        'stageId',
+        'createdAt'
+      ]) &&
+      data.classroomId is string && isValidId(data.classroomId) && data.classroomId == classroomId &&
+      data.authorId is string && isValidId(data.authorId) && data.authorId == request.auth.uid &&
+      data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80 &&
+      data.title is string && data.title.size() >= 2 && data.title.size() <= 100 &&
+      data.body is string && data.body.size() >= 2 && data.body.size() <= 600 &&
+      data.stageId is string && data.stageId.size() <= 64 &&
+      data.createdAt is timestamp;
+    }
+
+    // 1. Private Student Progress & Profile (strict owner-only PII isolation)
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        isValidUserProgress(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        isValidUserProgress(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'email',
+          'totalXp',
+          'streakDays',
+          'bestStreakDays',
+          'lastActiveDate',
+          'dailyGoalXp',
+          'dailyGoalPassages',
+          'celebratedMilestones',
+          'stageProgress',
+          'stageNotes',
+          'activityLog',
+          'preferences',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedUser() && isValidId(userId) && request.auth.uid == userId;
+
+      // Owner-only enrolled study circle index
+      match /enrollments/{classroomId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(classroomId) && request.auth.uid == userId;
+        allow list: if isSignedIn() && request.auth.uid == userId;
+
+        allow create: if isVerifiedUser() &&
+          isValidId(userId) &&
+          isValidId(classroomId) &&
+          request.auth.uid == userId &&
+          isValidEnrollment(incoming(), userId, classroomId) &&
+          incoming().joinedAt == request.time &&
+          existsAfter(/databases/$(database)/documents/classrooms/$(classroomId)/members/$(userId)) &&
+          getAfter(/databases/$(database)/documents/classrooms/$(classroomId)/members/$(userId)).data.role == incoming().role;
+
+        allow update: if false;
+
+        allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(classroomId) && request.auth.uid == userId;
+      }
+    }
+
+    // 2. Exact join-code lookup index (prevents scraping all classrooms)
+    match /classroomCodes/{joinCode} {
+      allow get: if isSignedIn() && isValidJoinCode(joinCode);
+      allow list: if false;
+
+      allow create: if isVerifiedUser() &&
+        isValidJoinCode(joinCode) &&
+        isValidClassroomCode(incoming(), joinCode) &&
+        incoming().createdAt == request.time &&
+        existsAfter(/databases/$(database)/documents/classrooms/$(incoming().classroomId)) &&
+        getAfter(/databases/$(database)/documents/classrooms/$(incoming().classroomId)).data.teacherId == request.auth.uid;
+
+      allow update: if false;
+
+      allow delete: if isVerifiedUser() &&
+        isValidJoinCode(joinCode) &&
+        existing().teacherId == request.auth.uid;
+    }
+
+    // 3. Study Circles / Classrooms (non-PII)
+    match /classrooms/{classroomId} {
+      allow get: if isSignedIn() && isValidId(classroomId) && isClassroomMember(classroomId);
+      allow list: if isSignedIn() && existing().teacherId == request.auth.uid;
+
+      allow create: if isVerifiedUser() &&
+        isValidId(classroomId) &&
+        isValidClassroom(incoming()) &&
+        incoming().teacherId == request.auth.uid &&
+        incoming().memberCount == 1 &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        existsAfter(/databases/$(database)/documents/classroomCodes/$(incoming().joinCode));
+
+      allow update: if isVerifiedUser() &&
+        isValidId(classroomId) &&
+        isValidClassroom(incoming()) &&
+        incoming().teacherId == existing().teacherId &&
+        incoming().joinCode == existing().joinCode &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          // Action: Teacher updates circle metadata
+          (existing().teacherId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'bookId', 'updatedAt'])) ||
+          // Action: Member joins/leaves atomically adjusting memberCount by ±1
+          (incoming().diff(existing()).affectedKeys().hasOnly(['memberCount', 'updatedAt']) &&
+            (incoming().memberCount == existing().memberCount + 1 ||
+             incoming().memberCount == existing().memberCount - 1))
+        );
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(classroomId) &&
+        existing().teacherId == request.auth.uid;
+
+      // 4. Classroom Members (non-PII leaderboard & roster)
+      match /members/{memberId} {
+        allow get: if isSignedIn() &&
+          isValidId(classroomId) &&
+          isValidId(memberId) &&
+          isClassroomMember(classroomId);
+
+        allow list: if isSignedIn() &&
+          isClassroomMember(classroomId);
+
+        allow create: if isVerifiedUser() &&
+          isValidId(classroomId) &&
+          isValidId(memberId) &&
+          request.auth.uid == memberId &&
+          isValidClassroomMember(incoming(), classroomId, memberId) &&
+          incoming().joinedAt == request.time &&
+          incoming().updatedAt == request.time &&
+          existsAfter(/databases/$(database)/documents/classrooms/$(classroomId)) &&
+          (
+            (incoming().role == 'teacher' &&
+              getAfter(/databases/$(database)/documents/classrooms/$(classroomId)).data.teacherId == request.auth.uid) ||
+            (incoming().role == 'student' &&
+              getAfter(/databases/$(database)/documents/classrooms/$(classroomId)).data.teacherId != request.auth.uid)
+          );
+
+        allow update: if isVerifiedUser() &&
+          isValidId(classroomId) &&
+          isValidId(memberId) &&
+          request.auth.uid == memberId &&
+          isValidClassroomMember(incoming(), classroomId, memberId) &&
+          incoming().userId == existing().userId &&
+          incoming().classroomId == existing().classroomId &&
+          incoming().role == existing().role &&
+          incoming().joinedAt == existing().joinedAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName',
+            'totalXp',
+            'streakDays',
+            'masteredCount',
+            'updatedAt'
+          ]);
+
+        allow delete: if isVerifiedUser() &&
+          isValidId(classroomId) &&
+          isValidId(memberId) && (
+            request.auth.uid == memberId ||
+            isClassroomTeacher(classroomId)
+          );
+      }
+
+      // 5. Classroom Announcements (teacher lesson assignments)
+      match /announcements/{announcementId} {
+        allow get: if isSignedIn() &&
+          isValidId(classroomId) &&
+          isValidId(announcementId) &&
+          isClassroomMember(classroomId);
+
+        allow list: if isSignedIn() &&
+          isClassroomMember(classroomId);
+
+        allow create: if isVerifiedUser() &&
+          isValidId(classroomId) &&
+          isValidId(announcementId) &&
+          isValidAnnouncement(incoming(), classroomId) &&
+          incoming().createdAt == request.time &&
+          isClassroomTeacher(classroomId);
+
+        allow update: if false;
+
+        allow delete: if isVerifiedUser() &&
+          isValidId(classroomId) &&
+          isValidId(announcementId) &&
+          isClassroomTeacher(classroomId);
+      }
+    }
+  }
+}

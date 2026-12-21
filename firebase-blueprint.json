@@ -1,0 +1,177 @@
+{
+  "entities": {
+    "UserProgressDoc": {
+      "title": "UserProgressDoc",
+      "description": "Private student profile, settings, and cloud-synced memorization progress (contains email PII, owner-only access).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "totalXp": { "type": "number" },
+        "streakDays": { "type": "number" },
+        "bestStreakDays": { "type": "number" },
+        "lastActiveDate": { "type": "string", "maxLength": 16 },
+        "dailyGoalXp": { "type": "number" },
+        "dailyGoalPassages": { "type": "number" },
+        "celebratedMilestones": { "type": "array" },
+        "stageProgress": { "type": "object" },
+        "stageNotes": { "type": "object" },
+        "activityLog": { "type": "object" },
+        "preferences": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "email",
+        "totalXp",
+        "streakDays",
+        "bestStreakDays",
+        "lastActiveDate",
+        "dailyGoalXp",
+        "dailyGoalPassages",
+        "celebratedMilestones",
+        "stageProgress",
+        "stageNotes",
+        "activityLog",
+        "preferences",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserEnrollment": {
+      "title": "UserEnrollment",
+      "description": "Index of study circles a student belongs to, scoped strictly under the student's own user document.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "classroomId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "bookId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "joinCode": { "type": "string", "minLength": 6, "maxLength": 8, "pattern": "^[A-Z0-9]+$" },
+        "role": { "type": "string", "enum": ["teacher", "student"] },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "classroomId", "title", "bookId", "joinCode", "role", "joinedAt"]
+    },
+    "Classroom": {
+      "title": "Classroom",
+      "description": "A study circle (halaqah) created by a teacher with an assigned text and short join code. No PII stored.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 240 },
+        "bookId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "joinCode": { "type": "string", "minLength": 6, "maxLength": 8, "pattern": "^[A-Z0-9]+$" },
+        "teacherId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teacherName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "memberCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "description",
+        "bookId",
+        "joinCode",
+        "teacherId",
+        "teacherName",
+        "memberCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ClassroomCode": {
+      "title": "ClassroomCode",
+      "description": "Exact-lookup index mapping a 6-character join code to its classroomId (get-only, list disabled).",
+      "type": "object",
+      "properties": {
+        "joinCode": { "type": "string", "minLength": 6, "maxLength": 8, "pattern": "^[A-Z0-9]+$" },
+        "classroomId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teacherId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "bookId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["joinCode", "classroomId", "teacherId", "title", "bookId", "createdAt"]
+    },
+    "ClassroomMember": {
+      "title": "ClassroomMember",
+      "description": "Non-PII membership record and progress snapshot for a student inside a study circle.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "classroomId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "role": { "type": "string", "enum": ["teacher", "student"] },
+        "totalXp": { "type": "number" },
+        "streakDays": { "type": "number" },
+        "masteredCount": { "type": "number" },
+        "joinedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "classroomId",
+        "displayName",
+        "role",
+        "totalXp",
+        "streakDays",
+        "masteredCount",
+        "joinedAt",
+        "updatedAt"
+      ]
+    },
+    "ClassroomAnnouncement": {
+      "title": "ClassroomAnnouncement",
+      "description": "Teacher lesson assignments and notes shared inside a study circle.",
+      "type": "object",
+      "properties": {
+        "classroomId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "body": { "type": "string", "minLength": 2, "maxLength": 600 },
+        "stageId": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "classroomId",
+        "authorId",
+        "authorName",
+        "title",
+        "body",
+        "stageId",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProgressDoc" },
+      "description": "Private student progress and PII profile document restricted strictly to its owner."
+    },
+    "/users/{userId}/enrollments/{classroomId}": {
+      "schema": { "$ref": "#/entities/UserEnrollment" },
+      "description": "Owner-only index of study circles joined or created by the user."
+    },
+    "/classrooms/{classroomId}": {
+      "schema": { "$ref": "#/entities/Classroom" },
+      "description": "Study circles created by teachers (no PII)."
+    },
+    "/classroomCodes/{joinCode}": {
+      "schema": { "$ref": "#/entities/ClassroomCode" },
+      "description": "Exact join-code lookup index (get only, list disabled)."
+    },
+    "/classrooms/{classroomId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/ClassroomMember" },
+      "description": "Non-PII progress and role records for study circle members."
+    },
+    "/classrooms/{classroomId}/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/ClassroomAnnouncement" },
+      "description": "Teacher lesson assignments and announcements within a study circle."
+    }
+  }
+}

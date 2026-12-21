@@ -1,0 +1,550 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
+import { Moon, Sun } from 'lucide-react';
+import { ClassroomView } from './components/ClassroomView';
+import { LibraryView } from './components/LibraryView';
+import { PracticeWorkspace } from './components/PracticeWorkspace';
+import { ProgressView } from './components/ProgressView';
+import { ReviewView } from './components/ReviewView';
+import { TopBar } from './components/TopBar';
+import { findBookAndStage, MUTUN_BOOKS } from './data/mutun';
+import { auth, googleProvider } from './firebase';
+import {
+  listUserEnrollments,
+  loadUserCloudProgress,
+  saveUserCloudProgress,
+  syncMemberSnapshots,
+  UserEnrollmentDoc,
+} from './services/classroomService';
+import { ActiveRoute, MatnBook, PracticeMode, StudentProgress } from './types';
+import {
+  addDaysIso,
+  advanceStreak,
+  calculateMastery,
+  createInitialProgress,
+  getOrCreateStageProgress,
+  isDueForReview,
+  loadProgress,
+  REVIEW_INTERVALS,
+  saveProgress,
+} from './utils/progress';
+
+function mergeProgress(
+  local: StudentProgress,
+  cloud: Partial<StudentProgress>
+): StudentProgress {
+  const mergedStages = { ...local.stageProgress };
+  for (const [stageId, remoteStage] of Object.entries(cloud.stageProgress ?? {})) {
+    const existing = mergedStages[stageId];
+    if (
+      !existing ||
+      remoteStage.masteryLevel > existing.masteryLevel ||
+      remoteStage.clozeBestScore > existing.clozeBestScore ||
+      remoteStage.reviewCount > existing.reviewCount
+    ) {
+      mergedStages[stageId] = remoteStage;
+    }
+  }
+
+  const mergedNotes: Record<string, string> = { ...local.stageNotes };
+  for (const [stageId, note] of Object.entries(cloud.stageNotes ?? {})) {
+    if (typeof note === 'string' && note.trim().length > 0) {
+      mergedNotes[stageId] = note;
+    }
+  }
+
+  const mergedActivity = { ...local.activityLog };
+  for (const [dateKey, remoteDay] of Object.entries(cloud.activityLog ?? {})) {
+    const localDay = mergedActivity[dateKey];
+    if (!localDay || remoteDay.xpEarned >= localDay.xpEarned) {
+      mergedActivity[dateKey] = remoteDay;
+    }
+  }
+
+  const milestones = Array.from(
+    new Set([...(local.celebratedMilestones ?? []), ...(cloud.celebratedMilestones ?? [])])
+  ).sort((a, b) => a - b);
+
+  return {
+    ...local,
+    totalXp: Math.max(local.totalXp, cloud.totalXp ?? 0),
+    streakDays: Math.max(local.streakDays, cloud.streakDays ?? 0),
+    bestStreakDays: Math.max(local.bestStreakDays, cloud.bestStreakDays ?? 0),
+    lastActiveDate:
+      (cloud.lastActiveDate ?? '') > (local.lastActiveDate ?? '')
+        ? cloud.lastActiveDate ?? null
+        : local.lastActiveDate,
+    dailyGoalXp: cloud.dailyGoalXp ?? local.dailyGoalXp,
+    dailyGoalPassages: cloud.dailyGoalPassages ?? local.dailyGoalPassages,
+    celebratedMilestones: milestones,
+    stageProgress: mergedStages,
+    stageNotes: mergedNotes,
+    activityLog: mergedActivity,
+    preferences: cloud.preferences
+      ? {
+          ...local.preferences,
+          ...cloud.preferences,
+        }
+      : local.preferences,
+  };
+}
+
+export default function App() {
+  const [progress, setProgress] = useState<StudentProgress>(() => loadProgress());
+  const [activeRoute, setActiveRoute] = useState<ActiveRoute>('library');
+  const [selectedStageId, setSelectedStageId] = useState<string>(MUTUN_BOOKS[0].stages[0].id);
+  const [practiceMode, setPracticeMode] = useState<PracticeMode>('study');
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const [authReady, setAuthReady] = useState(false);
+  const [cloudUser, setCloudUser] = useState<User | null>(null);
+  const [cloudHydrated, setCloudHydrated] = useState(false);
+  const [enrollments, setEnrollments] = useState<UserEnrollmentDoc[]>([]);
+  const [syncStatus, setSyncStatus] = useState<'idle' | 'syncing' | 'synced' | 'error'>('idle');
+
+  const cloudDocExistsRef = useRef(false);
+  const skipNextSyncRef = useRef(false);
+  const lastSnapshotKeyRef = useRef('');
+  const progressRef = useRef(progress);
+  progressRef.current = progress;
+
+  useEffect(() => {
+    saveProgress(progress);
+  }, [progress]);
+
+  // Listen for Firebase Auth session changes and hydrate cloud progress
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      setCloudUser(user);
+      setAuthReady(true);
+
+      if (!user) {
+        setCloudHydrated(false);
+        cloudDocExistsRef.current = false;
+        setEnrollments([]);
+        setSyncStatus('idle');
+        lastSnapshotKeyRef.current = '';
+        return;
+      }
+
+      setSyncStatus('syncing');
+      try {
+        const [cloudData, userEnrollments] = await Promise.all([
+          loadUserCloudProgress(user.uid),
+          listUserEnrollments(user.uid),
+        ]);
+        setEnrollments(userEnrollments);
+
+        if (cloudData) {
+          cloudDocExistsRef.current = true;
+          skipNextSyncRef.current = true;
+          setProgress((prev) => mergeProgress(prev, cloudData));
+          setSyncStatus('synced');
+        } else {
+          cloudDocExistsRef.current = false;
+          await saveUserCloudProgress(user, progressRef.current, false);
+          cloudDocExistsRef.current = true;
+          setSyncStatus('synced');
+        }
+      } catch {
+        setSyncStatus('error');
+      } finally {
+        setCloudHydrated(true);
+      }
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  // Debounced cloud progress save when authenticated
+  useEffect(() => {
+    if (!cloudUser || !cloudHydrated) return;
+
+    if (skipNextSyncRef.current) {
+      skipNextSyncRef.current = false;
+      return;
+    }
+
+    const masteredCount = Object.values(progress.stageProgress).filter(
+      (s) => s.masteryLevel >= 3
+    ).length;
+    const snapshotKey = `${progress.totalXp}:${progress.streakDays}:${masteredCount}`;
+
+    const timer = window.setTimeout(async () => {
+      setSyncStatus('syncing');
+      try {
+        await saveUserCloudProgress(cloudUser, progress, cloudDocExistsRef.current);
+        cloudDocExistsRef.current = true;
+        if (enrollments.length > 0 && snapshotKey !== lastSnapshotKeyRef.current) {
+          await syncMemberSnapshots(cloudUser, enrollments, progress);
+          lastSnapshotKeyRef.current = snapshotKey;
+        }
+        setSyncStatus('synced');
+      } catch {
+        setSyncStatus('error');
+      }
+    }, 1800);
+
+    return () => window.clearTimeout(timer);
+  }, [cloudUser, cloudHydrated, progress, enrollments]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (progress.preferences.darkMode) {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+  }, [progress.preferences.darkMode]);
+
+  useEffect(() => {
+    if (!toastMessage) return;
+    const timer = window.setTimeout(() => setToastMessage(null), 3200);
+    return () => window.clearTimeout(timer);
+  }, [toastMessage]);
+
+  const showToast = (msg: string) => setToastMessage(msg);
+
+  const dueStages = useMemo(() => {
+    return Object.values(progress.stageProgress).filter((sp) => isDueForReview(sp));
+  }, [progress.stageProgress]);
+
+  const currentSelection =
+    findBookAndStage(selectedStageId) ?? {
+      book: MUTUN_BOOKS[0],
+      stage: MUTUN_BOOKS[0].stages[0],
+    };
+
+  const handleOpenStage = (stageId: string, mode: PracticeMode = 'study') => {
+    setSelectedStageId(stageId);
+    setPracticeMode(mode);
+    setActiveRoute('practice');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleNavigate = (route: ActiveRoute) => {
+    setActiveRoute(route);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handlePrimaryAction = () => {
+    if (dueStages.length > 0) {
+      handleNavigate('review');
+    } else {
+      const nextUnmastered =
+        MUTUN_BOOKS.flatMap((b) => b.stages).find(
+          (s) => (progress.stageProgress[s.id]?.masteryLevel ?? 0) < 3
+        ) ?? MUTUN_BOOKS[0].stages[0];
+      handleOpenStage(nextUnmastered.id, 'study');
+    }
+  };
+
+  const handleTogglePref = (
+    key: 'showTashkeel' | 'showTransliteration' | 'showTranslation' | 'darkMode'
+  ) => {
+    setProgress((prev) => ({
+      ...prev,
+      preferences: {
+        ...prev.preferences,
+        [key]: !prev.preferences[key],
+      },
+    }));
+  };
+
+  const handleChangeFontScale = (
+    scale: StudentProgress['preferences']['arabicFontScale']
+  ) => {
+    setProgress((prev) => ({
+      ...prev,
+      preferences: {
+        ...prev.preferences,
+        arabicFontScale: scale,
+      },
+    }));
+  };
+
+  const handleSaveNote = (stageId: string, note: string) => {
+    setProgress((prev) => ({
+      ...prev,
+      stageNotes: {
+        ...prev.stageNotes,
+        [stageId]: note,
+      },
+    }));
+  };
+
+  const handleMixedQuizComplete = (xpEarned: number, scorePct: number) => {
+    setProgress((prev) => advanceStreak(prev, xpEarned));
+    showToast(`Mixed drill complete (${scorePct}%) · +${xpEarned} XP`);
+  };
+
+  const scheduleNextInterval = (currentIntervalDays: number, passed: boolean) => {
+    if (!passed) return REVIEW_INTERVALS[0];
+    const currentIdx = REVIEW_INTERVALS.indexOf(currentIntervalDays);
+    if (currentIdx === -1) return REVIEW_INTERVALS[0];
+    return REVIEW_INTERVALS[Math.min(currentIdx + 1, REVIEW_INTERVALS.length - 1)];
+  };
+
+  const handleMarkStudied = (stageId: string, bookId: MatnBook['id']) => {
+    setProgress((prev) => {
+      const existing = getOrCreateStageProgress(prev, stageId, bookId);
+      const firstTime = !existing.studyCompleted;
+      const nextInterval = existing.intervalDays > 0 ? existing.intervalDays : REVIEW_INTERVALS[0];
+
+      const updatedStage = {
+        ...existing,
+        studyCompleted: true,
+        lastReviewedAt: new Date().toISOString(),
+        intervalDays: nextInterval,
+        nextReviewAt: existing.nextReviewAt ?? addDaysIso(nextInterval),
+      };
+      updatedStage.masteryLevel = calculateMastery(updatedStage);
+
+      const base = firstTime ? advanceStreak(prev, 15, stageId) : prev;
+      if (firstTime) {
+        showToast('Marked as studied · +15 XP');
+      } else {
+        showToast('Already marked as studied');
+      }
+
+      return {
+        ...base,
+        stageProgress: {
+          ...base.stageProgress,
+          [stageId]: updatedStage,
+        },
+      };
+    });
+  };
+
+  const handleClozeComplete = (
+    stageId: string,
+    bookId: MatnBook['id'],
+    scorePct: number,
+    xpEarned: number
+  ) => {
+    setProgress((prev) => {
+      const existing = getOrCreateStageProgress(prev, stageId, bookId);
+      const passed = scorePct >= 70;
+      const nextInterval = scheduleNextInterval(existing.intervalDays, passed);
+
+      const updatedStage = {
+        ...existing,
+        clozeCompleted: existing.clozeCompleted || passed,
+        clozeBestScore: Math.max(existing.clozeBestScore, scorePct),
+        lastReviewedAt: new Date().toISOString(),
+        intervalDays: nextInterval,
+        nextReviewAt: addDaysIso(nextInterval),
+        reviewCount: existing.reviewCount + 1,
+      };
+      updatedStage.masteryLevel = calculateMastery(updatedStage);
+
+      const base = advanceStreak(prev, xpEarned, stageId);
+      showToast(
+        passed
+          ? `Recall complete (${scorePct}%) · +${xpEarned} XP`
+          : `Practice recorded · +${xpEarned} XP`
+      );
+
+      return {
+        ...base,
+        stageProgress: {
+          ...base.stageProgress,
+          [stageId]: updatedStage,
+        },
+      };
+    });
+  };
+
+  const handleSequenceComplete = (
+    stageId: string,
+    bookId: MatnBook['id'],
+    xpEarned: number
+  ) => {
+    setProgress((prev) => {
+      const existing = getOrCreateStageProgress(prev, stageId, bookId);
+      const nextInterval = scheduleNextInterval(existing.intervalDays, true);
+
+      const updatedStage = {
+        ...existing,
+        sequenceCompleted: true,
+        lastReviewedAt: new Date().toISOString(),
+        intervalDays: nextInterval,
+        nextReviewAt: addDaysIso(nextInterval),
+        reviewCount: existing.reviewCount + 1,
+      };
+      updatedStage.masteryLevel = calculateMastery(updatedStage);
+
+      const base = advanceStreak(prev, xpEarned, stageId);
+      showToast(`Order verified · +${xpEarned} XP`);
+
+      return {
+        ...base,
+        stageProgress: {
+          ...base.stageProgress,
+          [stageId]: updatedStage,
+        },
+      };
+    });
+  };
+
+  const handleUpdateDailyGoals = (dailyGoalXp: number, dailyGoalPassages: number) => {
+    setProgress((prev) => ({
+      ...prev,
+      dailyGoalXp,
+      dailyGoalPassages,
+    }));
+    showToast(`Daily targets updated (${dailyGoalXp} XP · ${dailyGoalPassages} passages)`);
+  };
+
+  const handleMarkMilestoneCelebrated = (days: number) => {
+    setProgress((prev) => {
+      if (prev.celebratedMilestones.includes(days)) return prev;
+      return {
+        ...prev,
+        celebratedMilestones: [...prev.celebratedMilestones, days],
+      };
+    });
+  };
+
+  const handleResetProgress = () => {
+    const fresh = createInitialProgress();
+    fresh.preferences.darkMode = progress.preferences.darkMode;
+    setProgress(fresh);
+    showToast(cloudUser ? 'Study progress cleared' : 'Local study progress cleared');
+  };
+
+  const handleSignIn = async () => {
+    const cred = await signInWithPopup(auth, googleProvider);
+    showToast(`Welcome, ${cred.user.displayName || 'Student'}`);
+  };
+
+  const handleSignOut = async () => {
+    await signOut(auth);
+    showToast('Signed out');
+  };
+
+  return (
+    <div className="flex min-h-screen flex-col bg-[#F8F9F6] text-[#18221D] transition-colors duration-200 dark:bg-[#0E1512] dark:text-[#EDF2EE]">
+      <TopBar
+        activeRoute={activeRoute}
+        onNavigate={handleNavigate}
+        primaryActionLabel={dueStages.length > 0 ? `Review (${dueStages.length})` : 'Continue'}
+        onPrimaryAction={handlePrimaryAction}
+      />
+
+      <main className="flex-1">
+        {activeRoute === 'library' && (
+          <LibraryView
+            books={MUTUN_BOOKS}
+            progress={progress}
+            dueCount={dueStages.length}
+            onStartStage={handleOpenStage}
+            onOpenReview={() => handleNavigate('review')}
+          />
+        )}
+
+        {activeRoute === 'practice' && (
+          <PracticeWorkspace
+            book={currentSelection.book}
+            stage={currentSelection.stage}
+            mode={practiceMode}
+            progress={progress}
+            onModeChange={setPracticeMode}
+            onSelectStage={(stageId) => handleOpenStage(stageId, 'study')}
+            onBackToLibrary={() => handleNavigate('library')}
+            onTogglePref={handleTogglePref}
+            onChangeFontScale={handleChangeFontScale}
+            onSaveNote={handleSaveNote}
+            onMarkStudied={handleMarkStudied}
+            onClozeComplete={handleClozeComplete}
+            onSequenceComplete={handleSequenceComplete}
+          />
+        )}
+
+        {activeRoute === 'review' && (
+          <ReviewView
+            progress={progress}
+            onStartReview={handleOpenStage}
+            onExploreLibrary={() => handleNavigate('library')}
+            onMixedQuizComplete={handleMixedQuizComplete}
+          />
+        )}
+
+        {activeRoute === 'classroom' && (
+          <ClassroomView
+            authReady={authReady}
+            user={cloudUser}
+            progress={progress}
+            enrollments={enrollments}
+            syncStatus={syncStatus}
+            onSignIn={handleSignIn}
+            onSignOut={handleSignOut}
+            onEnrollmentsChange={setEnrollments}
+            onOpenStage={handleOpenStage}
+            onShowToast={showToast}
+          />
+        )}
+
+        {activeRoute === 'progress' && (
+          <ProgressView
+            books={MUTUN_BOOKS}
+            progress={progress}
+            isSignedIn={Boolean(cloudUser)}
+            syncStatus={syncStatus}
+            onOpenClassroom={() => handleNavigate('classroom')}
+            onTogglePref={handleTogglePref}
+            onUpdateDailyGoals={handleUpdateDailyGoals}
+            onMarkMilestoneCelebrated={handleMarkMilestoneCelebrated}
+            onResetProgress={handleResetProgress}
+          />
+        )}
+      </main>
+
+      {/* Quiet Editorial Footer */}
+      <footer className="mt-16 border-t border-[#E0E5DD] bg-[#F3F5F1] dark:border-[#23302B] dark:bg-[#0B110E]">
+        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-6 py-8 sm:flex-row sm:items-center">
+          <div className="space-y-1">
+            <p className="font-display text-base font-semibold text-[#18221D] dark:text-[#EDF2EE]">
+              Al-Mutun
+            </p>
+            <p className="text-xs text-[#526058] dark:text-[#98A8A0]">
+              {cloudUser
+                ? 'Structured memorization for foundational Islamic texts. Synced to your account.'
+                : 'Structured memorization for foundational Islamic texts. Progress is saved in your browser.'}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => handleTogglePref('darkMode')}
+            className="inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-md border border-[#D4DCD2] bg-white px-3.5 py-1.5 text-xs font-medium text-[#38463F] transition-colors hover:bg-[#EFF2EC] dark:border-[#273630] dark:bg-[#141E1A] dark:text-[#C5D1CA] dark:hover:bg-[#1B2722]"
+          >
+            {progress.preferences.darkMode ? (
+              <>
+                <Sun className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Light reading mode</span>
+              </>
+            ) : (
+              <>
+                <Moon className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Evening reading mode</span>
+              </>
+            )}
+          </button>
+        </div>
+      </footer>
+
+      {/* Subtle transient feedback toast */}
+      {toastMessage && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="animate-settle fixed right-6 bottom-6 z-40 rounded-md border border-[#14533C]/20 bg-[#18221D] px-4 py-2.5 text-xs font-medium text-white shadow-md dark:border-[#4EA882]/30 dark:bg-[#1E2E27] dark:text-[#EDF2EE]"
+        >
+          {toastMessage}
+        </div>
+      )}
+    </div>
+  );
+}

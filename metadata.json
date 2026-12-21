@@ -1,0 +1,6 @@
+{
+  "name": "Al-Mutun",
+  "description": "A gamified memorization workspace for students of knowledge studying classical Islamic texts including Al-Usul al-Thalatha, Al-Qawa'id al-Arba', and Al-Arba'un al-Nawawiyyah.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

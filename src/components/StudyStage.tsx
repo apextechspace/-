@@ -1,0 +1,413 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Check, Eye, EyeOff, RotateCcw, Square, Volume2 } from 'lucide-react';
+import { StageSection, StudentProgress } from '../types';
+import { removeTashkeel } from '../utils/progress';
+
+type HideStyle = 'blank' | 'first-letter';
+
+interface StudyStageProps {
+  stage: StageSection;
+  showTashkeel: boolean;
+  showTransliteration: boolean;
+  showTranslation: boolean;
+  arabicFontScale: StudentProgress['preferences']['arabicFontScale'];
+  alreadyStudied: boolean;
+  onTogglePref: (key: 'showTashkeel' | 'showTransliteration' | 'showTranslation') => void;
+  onChangeFontScale: (scale: StudentProgress['preferences']['arabicFontScale']) => void;
+  onMarkStudied: () => void;
+  onContinueToCloze: () => void;
+}
+
+/** Deterministic word-hide selection so slider changes predictably */
+function shouldHideWord(index: number, hidePct: number, total: number): boolean {
+  if (hidePct === 0) return false;
+  if (hidePct === 100) return true;
+  if (total === 0) return false;
+  const hash = (index * 37 + 13) % 100;
+  return hash < hidePct;
+}
+
+/** Returns the first base Arabic letter of a word with an ellipsis cue */
+function toFirstLetterCue(word: string): string {
+  const plain = removeTashkeel(word).replace(/[«»﴿﴾*،؛:.؟!"'()]/g, '');
+  if (!plain) return word;
+  return `${plain.slice(0, 1)}…`;
+}
+
+const FONT_SCALE_CLASS: Record<StudentProgress['preferences']['arabicFontScale'], string> = {
+  sm: 'text-xl leading-[2.2] sm:text-2xl sm:leading-[2.25]',
+  md: 'text-2xl leading-[2.3] sm:text-3xl sm:leading-[2.35]',
+  lg: 'text-3xl leading-[2.35] sm:text-4xl sm:leading-[2.4]',
+};
+
+export function StudyStage({
+  stage,
+  showTashkeel,
+  showTransliteration,
+  showTranslation,
+  arabicFontScale,
+  alreadyStudied,
+  onTogglePref,
+  onChangeFontScale,
+  onMarkStudied,
+  onContinueToCloze,
+}: StudyStageProps) {
+  const [hidePct, setHidePct] = useState(0);
+  const [hideStyle, setHideStyle] = useState<HideStyle>('blank');
+  const [peekedIndices, setPeekedIndices] = useState<Set<number>>(new Set());
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [speechRate, setSpeechRate] = useState<0.85 | 1>(0.85);
+  const [speechNote, setSpeechNote] = useState<string | null>(null);
+
+  useEffect(() => {
+    setHidePct(0);
+    setPeekedIndices(new Set());
+    setSpeechNote(null);
+    return () => {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, [stage.id]);
+
+  const arabicWords = useMemo(() => {
+    const text = showTashkeel ? stage.arabicText : removeTashkeel(stage.arabicText);
+    return text.split(/\s+/).filter(Boolean);
+  }, [stage.arabicText, showTashkeel]);
+
+  const evidenceDisplay = useMemo(() => {
+    if (!stage.evidenceArabic) return '';
+    return showTashkeel ? stage.evidenceArabic : removeTashkeel(stage.evidenceArabic);
+  }, [stage.evidenceArabic, showTashkeel]);
+
+  const togglePeek = (idx: number) => {
+    setPeekedIndices((prev) => {
+      const next = new Set(prev);
+      if (next.has(idx)) {
+        next.delete(idx);
+      } else {
+        next.add(idx);
+      }
+      return next;
+    });
+  };
+
+  const handleListen = () => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      setSpeechNote('Audio playback is unavailable in this browser.');
+      return;
+    }
+
+    if (isSpeaking) {
+      window.speechSynthesis.cancel();
+      setIsSpeaking(false);
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+    const voices = window.speechSynthesis.getVoices();
+    const arabicVoice = voices.find((v) => v.lang.toLowerCase().startsWith('ar'));
+
+    const utterance = new SpeechSynthesisUtterance(
+      arabicVoice ? stage.arabicText : stage.englishTranslation
+    );
+    utterance.rate = speechRate;
+    if (arabicVoice) {
+      utterance.voice = arabicVoice;
+      utterance.lang = arabicVoice.lang;
+      setSpeechNote(null);
+    } else {
+      utterance.lang = 'en-US';
+      setSpeechNote('No Arabic voice installed; reading English translation aloud.');
+    }
+
+    utterance.onend = () => setIsSpeaking(false);
+    utterance.onerror = () => setIsSpeaking(false);
+    setIsSpeaking(true);
+    window.speechSynthesis.speak(utterance);
+  };
+
+  const hiddenCount = arabicWords.filter(
+    (_, idx) => shouldHideWord(idx, hidePct, arabicWords.length) && !peekedIndices.has(idx)
+  ).length;
+
+  return (
+    <div className="animate-settle space-y-8">
+      {/* Interactive Text Canvas */}
+      <div className="rounded-lg border border-[#E0E5DD] bg-white p-6 sm:p-8 dark:border-[#23302B] dark:bg-[#141E1A]">
+        {/* Toolbar row */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EBEEE9] pb-4 dark:border-[#23302B]">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onTogglePref('showTashkeel')}
+              className={`min-h-[36px] cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                showTashkeel
+                  ? 'bg-[#14533C] text-white dark:bg-[#2B7A5B]'
+                  : 'bg-[#F0F3EE] text-[#38463F] hover:bg-[#E4E9E2] dark:bg-[#1E2B25] dark:text-[#C5D1CA]'
+              }`}
+            >
+              Tashkeel {showTashkeel ? 'On' : 'Off'}
+            </button>
+            <button
+              type="button"
+              onClick={() => onTogglePref('showTransliteration')}
+              className={`min-h-[36px] cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                showTransliteration
+                  ? 'bg-[#14533C] text-white dark:bg-[#2B7A5B]'
+                  : 'bg-[#F0F3EE] text-[#38463F] hover:bg-[#E4E9E2] dark:bg-[#1E2B25] dark:text-[#C5D1CA]'
+              }`}
+            >
+              Transliteration
+            </button>
+            <button
+              type="button"
+              onClick={() => onTogglePref('showTranslation')}
+              className={`min-h-[36px] cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                showTranslation
+                  ? 'bg-[#14533C] text-white dark:bg-[#2B7A5B]'
+                  : 'bg-[#F0F3EE] text-[#38463F] hover:bg-[#E4E9E2] dark:bg-[#1E2B25] dark:text-[#C5D1CA]'
+              }`}
+            >
+              Translation
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {/* Arabic font size selector */}
+            <div
+              className="inline-flex items-center rounded-md bg-[#F0F3EE] p-0.5 dark:bg-[#1E2B25]"
+              aria-label="Arabic text size"
+            >
+              {(['sm', 'md', 'lg'] as const).map((sz) => (
+                <button
+                  key={sz}
+                  type="button"
+                  onClick={() => onChangeFontScale(sz)}
+                  className={`min-h-[32px] min-w-[30px] cursor-pointer rounded px-2 text-xs font-medium transition-colors ${
+                    arabicFontScale === sz
+                      ? 'bg-white text-[#18221D] shadow-xs dark:bg-[#2C3F37] dark:text-[#EDF2EE]'
+                      : 'text-[#526058] hover:text-[#18221D] dark:text-[#98A8A0]'
+                  }`}
+                >
+                  {sz === 'sm' ? 'A−' : sz === 'md' ? 'A' : 'A+'}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setSpeechRate((r) => (r === 0.85 ? 1 : 0.85))}
+              className="min-h-[36px] cursor-pointer rounded-md bg-[#F0F3EE] px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-[#38463F] tabular-nums hover:bg-[#E4E9E2] dark:bg-[#1E2B25] dark:text-[#C5D1CA]"
+              title="Toggle reading speed"
+            >
+              {speechRate}×
+            </button>
+            <button
+              type="button"
+              onClick={handleListen}
+              className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-md border border-[#CBD3CA] px-3 py-1.5 text-xs font-medium whitespace-nowrap text-[#18221D] transition-colors hover:bg-[#F0F3EE] dark:border-[#2E3E37] dark:text-[#EDF2EE] dark:hover:bg-[#1E2B25]"
+            >
+              {isSpeaking ? (
+                <>
+                  <Square className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Stop</span>
+                </>
+              ) : (
+                <>
+                  <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Listen</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+
+        {speechNote && (
+          <p className="mt-3 text-xs text-[#526058] dark:text-[#98A8A0]">{speechNote}</p>
+        )}
+
+        {/* Primary Arabic Passage */}
+        <div
+          dir="rtl"
+          className={`font-arabic mt-7 text-right text-[#18221D] dark:text-[#F0F4F1] ${FONT_SCALE_CLASS[arabicFontScale]}`}
+        >
+          {arabicWords.map((word, idx) => {
+            const isMasked =
+              shouldHideWord(idx, hidePct, arabicWords.length) && !peekedIndices.has(idx);
+            const wasPeeked =
+              shouldHideWord(idx, hidePct, arabicWords.length) && peekedIndices.has(idx);
+
+            if (hidePct === 0) {
+              return (
+                <span key={`${idx}-${word}`} className="inline-block pl-2">
+                  {word}
+                </span>
+              );
+            }
+
+            return (
+              <button
+                key={`${idx}-${word}`}
+                type="button"
+                onClick={() => togglePeek(idx)}
+                aria-label={isMasked ? 'Reveal hidden word' : 'Hide word again'}
+                className={`ml-2 inline-block cursor-pointer rounded px-1.5 transition-colors duration-150 ${
+                  isMasked
+                    ? hideStyle === 'first-letter'
+                      ? 'bg-[#E6ECE5] text-[#4A5E52] hover:bg-[#D7E2D6] dark:bg-[#23322C] dark:text-[#A4B9AC] dark:hover:bg-[#2D4139]'
+                      : 'bg-[#E6ECE5] text-transparent select-none hover:bg-[#D7E2D6] dark:bg-[#23322C] dark:hover:bg-[#2D4139]'
+                    : wasPeeked
+                      ? 'bg-[#8F6520]/10 text-[#18221D] dark:bg-[#D4A857]/15 dark:text-[#F0F4F1]'
+                      : 'text-[#18221D] dark:text-[#F0F4F1]'
+                }`}
+              >
+                {isMasked && hideStyle === 'first-letter' ? toFirstLetterCue(word) : word}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Progressive Word Hide Slider (Ikhfa') + First-letter cue option */}
+        <div className="mt-8 space-y-3 rounded-md bg-[#F4F6F2] p-4 dark:bg-[#192420]">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-2 text-xs font-medium text-[#38463F] dark:text-[#C5D1CA]">
+              {hidePct > 0 ? (
+                <EyeOff className="h-4 w-4 text-[#14533C] dark:text-[#66BA95]" aria-hidden="true" />
+              ) : (
+                <Eye className="h-4 w-4 text-[#526058] dark:text-[#98A8A0]" aria-hidden="true" />
+              )}
+              <span>
+                Word hide: <span className="tabular-nums">{hidePct}%</span>
+              </span>
+              {hidePct > 0 && (
+                <span className="text-[#526058] tabular-nums dark:text-[#98A8A0]">
+                  ({hiddenCount} hidden · click any cue to peek)
+                </span>
+              )}
+            </div>
+
+            <div className="flex items-center gap-3">
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={25}
+                value={hidePct}
+                aria-label="Percentage of Arabic words to hide for recitation practice"
+                onChange={(e) => {
+                  setHidePct(Number(e.target.value));
+                  setPeekedIndices(new Set());
+                }}
+                className="study-slider w-40"
+              />
+              {hidePct > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setHidePct(0);
+                    setPeekedIndices(new Set());
+                  }}
+                  className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-[#526058] hover:text-[#18221D] dark:text-[#98A8A0] dark:hover:text-[#EDF2EE]"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Reset</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {hidePct > 0 && (
+            <div className="flex items-center gap-2 border-t border-[#E2E7DF] pt-3 dark:border-[#25352E]">
+              <span className="text-xs text-[#526058] dark:text-[#98A8A0]">Cue style:</span>
+              <button
+                type="button"
+                onClick={() => setHideStyle('blank')}
+                className={`min-h-[30px] cursor-pointer rounded px-2.5 text-xs font-medium transition-colors ${
+                  hideStyle === 'blank'
+                    ? 'bg-white text-[#18221D] shadow-xs dark:bg-[#283B33] dark:text-[#EDF2EE]'
+                    : 'text-[#526058] hover:text-[#18221D] dark:text-[#98A8A0]'
+                }`}
+              >
+                Full blank
+              </button>
+              <button
+                type="button"
+                onClick={() => setHideStyle('first-letter')}
+                className={`min-h-[30px] cursor-pointer rounded px-2.5 text-xs font-medium transition-colors ${
+                  hideStyle === 'first-letter'
+                    ? 'bg-white text-[#18221D] shadow-xs dark:bg-[#283B33] dark:text-[#EDF2EE]'
+                    : 'text-[#526058] hover:text-[#18221D] dark:text-[#98A8A0]'
+                }`}
+              >
+                First letter
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Transliteration & English */}
+        {(showTransliteration || showTranslation) && (
+          <div className="mt-6 space-y-4 border-t border-[#EBEEE9] pt-6 dark:border-[#23302B]">
+            {showTransliteration && (
+              <p className="text-sm leading-relaxed text-[#526058] italic dark:text-[#A4B3AC]">
+                {stage.transliteration}
+              </p>
+            )}
+            {showTranslation && (
+              <p className="text-[15px] leading-relaxed text-[#2C3932] dark:text-[#D9E2DC]">
+                {stage.englishTranslation}
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Supporting Dalil / Evidence Panel */}
+      {stage.evidenceRef && (
+        <div className="rounded-lg border border-[#E0E5DD] bg-[#F2F5F0] p-6 dark:border-[#23302B] dark:bg-[#121B17]">
+          <p className="text-xs font-medium text-[#526058] dark:text-[#98A8A0]">
+            Supporting evidence <span aria-hidden="true">·</span> {stage.evidenceRef}
+          </p>
+          {stage.evidenceArabic && (
+            <p
+              dir="rtl"
+              className="font-arabic mt-3 text-right text-xl leading-[2.1] text-[#18221D] sm:text-2xl dark:text-[#EDF2EE]"
+            >
+              {evidenceDisplay}
+            </p>
+          )}
+          {stage.evidenceTranslation && (
+            <p className="mt-2 text-sm leading-relaxed text-[#42514A] dark:text-[#B4C2BA]">
+              {stage.evidenceTranslation}
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* Action Footer */}
+      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#E0E5DD] pt-6 dark:border-[#23302B]">
+        <button
+          type="button"
+          onClick={onMarkStudied}
+          className={`inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-md border px-4 py-2.5 text-sm font-medium transition-colors ${
+            alreadyStudied
+              ? 'border-[#14533C]/30 bg-[#14533C]/8 text-[#14533C] dark:border-[#4EA882]/40 dark:bg-[#4EA882]/10 dark:text-[#7CD0AB]'
+              : 'border-[#CBD3CA] bg-white text-[#18221D] hover:bg-[#F0F3EE] dark:border-[#2C3C35] dark:bg-[#141E1A] dark:text-[#EDF2EE]'
+          }`}
+        >
+          <Check className="h-4 w-4" aria-hidden="true" />
+          <span>{alreadyStudied ? 'Studied (Star earned)' : 'Mark as studied (+15 XP)'}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onContinueToCloze}
+          className="inline-flex min-h-[44px] cursor-pointer items-center rounded-md bg-[#14533C] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#0F402E] dark:bg-[#2B7A5B] dark:hover:bg-[#348E6A]"
+        >
+          Continue to fill-in-the-blank
+        </button>
+      </div>
+    </div>
+  );
+}
