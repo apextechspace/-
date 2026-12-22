@@ -1,3 +1,4 @@
+import { ILBIRI_BOOK } from './ilbiriBook';
 import { TUHFA_BOOK } from './tuhfaBook';
 import { PRAYER_BOOK } from './prayerBook';
 import { CURRICULUM } from './curriculum';
@@ -785,6 +786,7 @@ export const MUTUN_BOOKS: MatnBook[] = [
     ],
   },
   TUHFA_BOOK,
+  ILBIRI_BOOK,
   PRAYER_BOOK,
   ...ADDITIONAL_BOOKS,
   ...HIGHER_LEVEL_BOOKS,

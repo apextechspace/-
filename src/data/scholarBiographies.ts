@@ -11,6 +11,20 @@ export interface ScholarBiography {
   source2?: string;
 }
 export const SCHOLAR_BIOGRAPHIES: Record<string, ScholarBiography> = {
+  "al-ilbiri": {
+    "fullName": "Abu Ishaq Ibrahim ibn Masud al-Tujibi al-Ilbiri",
+    "born": "Second half of the fourth century AH (exact year uncertain)",
+    "birthplace": "Vicinity of Granada, Al-Andalus",
+    "died": "c. 460 AH / 1067 CE",
+    "story": "An Andalusian jurist and poet associated with Elvira and Granada, al-Ilbiri studied with Ibn Abi Zamanin. He became known for poetry on asceticism and moral counsel. His celebrated Ta’iyyah addresses a student with advice on time, beneficial knowledge, humility and action. His exact birth year is uncertain, and different textual editions of the poem circulate.",
+    "works": [
+      "Ta’iyyat al-Ilbiri (Manzumat al-Ilbiri)",
+      "Diwan Abi Ishaq al-Ilbiri (collected poetry)"
+    ],
+    "sourceName": "Arabic Encyclopedia · Abu Ishaq al-Ilbiri",
+    "sourceUrl": "https://arab-ency.com.sy/details/159115",
+    "source2": "https://sharh.qm.edu.sa/Courses/alilbiri/"
+  },
   "al-jamzuri": {
     "fullName": "Sulayman ibn Husayn ibn Muhammad al-Jamzuri",
     "born": "Rabi al-Awwal, 1163–1169 AH (approximate range)",

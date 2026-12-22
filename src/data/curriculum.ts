@@ -71,16 +71,7 @@ export const CURRICULUM: CurriculumLevel[] = [
     "summary": "Develop the foundations of hadith terminology, Arabic grammar, scholarly adab and creed.",
     "items": [
       "bayquniyyah",
-      {
-        "id": "ta-iyyat-al-ilbiri",
-        "title": "Manzumat al-Ilbiri",
-        "arabicTitle": "منظومة أبي إسحاق الإلبيري",
-        "author": "Abu Ishaq Ibrahim al-Ilbiri",
-        "authorArabic": "أبو إسحاق الإلبيري",
-        "discipline": "Adab",
-        "description": "A didactic poem encouraging beneficial knowledge, humility and action.",
-        "source": "https://maqraah.net/corpus/library/56/"
-      },
+      "ta-iyyat-al-ilbiri",
       "ajurrumiyyah",
       "wasitiyyah"
     ]

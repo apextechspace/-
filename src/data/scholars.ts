@@ -33,6 +33,15 @@ export const MUSTAWA_LABELS: Record<
 
 export const SCHOLARS: ScholarProfile[] = [
   {
+    id: 'al-ilbiri',
+    name: 'Abu Ishaq Ibrahim al-Ilbiri',
+    arabicName: 'أَبُو إِسْحَاقَ إِبْرَاهِيمُ الإِلْبِيرِيُّ',
+    era: 'd. c. 460 AH / 1067 CE',
+    origin: 'Al-Andalus · Granada',
+    bio: 'Andalusian jurist and poet associated with Elvira and Granada, remembered for poetry on asceticism, moral conduct and the pursuit of beneficial knowledge. His exact birth year is uncertain.',
+    disciplines: ['Adab'],
+  },
+  {
     id: 'al-jamzuri',
     name: 'Shaykh Sulayman ibn Husayn al-Jamzuri',
     arabicName: 'الشَّيْخُ سُلَيْمَانُ بْنُ حُسَيْنٍ الْجَمْزُورِيُّ',

@@ -57,7 +57,8 @@ export type BookId =
   | 'tahawiyyah'
   | 'alfiyyah-ibn-malik'
   | 'shurut-al-salah'
-  | 'tuhfat-al-atfal';
+  | 'tuhfat-al-atfal'
+  | 'ta-iyyat-al-ilbiri';
 
 export type Discipline = 'Aqidah' | 'Hadith' | 'Grammar' | 'Adab' | 'Fiqh' | 'Tajwid';
 
