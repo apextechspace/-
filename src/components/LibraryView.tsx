@@ -55,7 +55,7 @@ export function LibraryView({
   const masteryPct = Math.round(masteredStages / Math.max(1, totalStages) * 100);
 
   const disciplines: ('All' | Discipline)[] = ['All', 'Aqidah', 'Hadith', 'Grammar', 'Adab', 'Fiqh', 'Tajwid'];
-  const levels: ('All' | MustawaLevel)[] = ['All', 1, 2, 3, 4, 5];
+  const levels: ('All' | MustawaLevel)[] = ['All', 0, 1, 2, 3, 4, 5, 6];
 
   const activeScholar = selectedScholarId ? findScholarById(selectedScholarId) : null;
 
@@ -135,7 +135,7 @@ export function LibraryView({
           <div className="hero-veil" />
         </div>
         <div className="hero-content">
-          <div className="hero-kicker"><span className="hero-kicker-dot"/> <span>A product of <strong>KTYRA TECHNOLOGIES</strong> — for the Ummah</span></div>
+          <div className="hero-kicker"><span className="hero-kicker-dot"/> <span>A product of <strong>KTYRA TECHNOLOGIES</strong> — for the Ummah · Early access</span></div>
           <h1 id="hero-title">Knowledge,<br/><em>rooted in memory.</em></h1>
           <p>Read, memorize and revisit the classical texts of Islam. Follow a guided path from foundational knowledge to advanced study, one passage at a time.</p>
           <div className="hero-buttons">
