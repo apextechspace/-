@@ -3,6 +3,7 @@ import { ArrowRight, BookOpen, Cloud, Eye, EyeOff, KeyRound, Mail, ShieldCheck, 
 import { accountError, requireAccountClient, supabase } from '../account';
 
 type Mode = 'signup' | 'signin' | 'reset';
+const emailFlowsEnabled = import.meta.env.VITE_SUPABASE_EMAIL_ENABLED === 'true';
 export function AccountGate({onGuest, onImportGuest}: { onGuest: () => void; onImportGuest: (enabled: boolean) => void }) {
   const [mode, setMode] = useState<Mode>('signup');
   const [name, setName] = useState('');
@@ -20,6 +21,7 @@ export function AccountGate({onGuest, onImportGuest}: { onGuest: () => void; onI
     try {
       const client = requireAccountClient();
       if (mode === 'reset') {
+        if (!emailFlowsEnabled) {setError('Password recovery is not available yet.'); return;}
         const {error} = await client.auth.resetPasswordForEmail(email.trim(), {redirectTo: window.location.origin + '/?account=recovery'});
         if (error) throw error;
         setMessage('If an account exists, a password reset link will arrive in your inbox. Check spam too.');
@@ -27,10 +29,10 @@ export function AccountGate({onGuest, onImportGuest}: { onGuest: () => void; onI
         if (!name.trim()) {setError('Enter a display name.'); return;}
         onImportGuest(importGuest);
         const {data, error} = await client.auth.signUp({
-          email: email.trim(), password, options: {data: {display_name: name.trim().slice(0,80)}, emailRedirectTo: window.location.origin + '/?account=welcome'}
+          email: email.trim(), password, options: {data: {display_name: name.trim().slice(0,80)}, ...(emailFlowsEnabled ? {emailRedirectTo: window.location.origin + '/?account=welcome'} : {})}
         });
         if (error) throw error;
-        if (!data.session) {setMessage('Check your inbox for a confirmation link, then return here to sign in.'); setPassword('');}
+        if (!data.session) {setMessage(emailFlowsEnabled ? 'Check your inbox for a confirmation link, then return here to sign in.' : 'Registration could not finish. Please try again later; you can still study as a guest.'); setPassword('');}
       } else {
         onImportGuest(importGuest);
         const {error} = await client.auth.signInWithPassword({email: email.trim(), password});
@@ -62,13 +64,14 @@ export function AccountGate({onGuest, onImportGuest}: { onGuest: () => void; onI
           {mode === 'signup' && <label>Display name<input required maxLength={80} autoComplete="name" value={name} onChange={e=>setName(e.target.value)} placeholder="Your name" /></label>}
           <label>Email address<span className="account-input-wrap"><Mail size={17}/><input type="email" required maxLength={160} autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></span></label>
           {mode !== 'reset' && <label>Password<span className="account-input-wrap"><KeyRound size={17}/><input type={visible?'text':'password'} required minLength={mode==='signup'?10:undefined} maxLength={128} autoComplete={mode==='signup'?'new-password':'current-password'} value={password} onChange={e=>setPassword(e.target.value)} placeholder={mode==='signup'?'At least 10 characters':'Your password'}/><button type="button" aria-label={visible?'Hide password':'Show password'} onClick={()=>setVisible(v=>!v)}>{visible?<EyeOff size={18}/>:<Eye size={18}/>}</button></span></label>}
-          {mode === 'signin' && <button className="account-text-button" type="button" onClick={()=>changeMode('reset')}>Forgot password?</button>}
+          {mode === 'signin' && emailFlowsEnabled && <button className="account-text-button" type="button" onClick={()=>changeMode('reset')}>Forgot password?</button>}
           {mode === 'signin' && <label className="account-checkbox"><input type="checkbox" checked={importGuest} onChange={e=>setImportGuest(e.target.checked)}/> Import guest progress on this device (only if it belongs to you).</label>}
           {error && <p role="alert" className="account-error">{error}</p>}
           {message && <p role="status" className="account-notice">{message}</p>}
           <button type="submit" className="account-submit" disabled={busy||!supabase}>{busy?'Please wait…':mode==='signup'?'Create account':mode==='signin'?'Sign in':'Send reset link'} <ArrowRight size={18}/></button>
           {mode==='reset' && <button type="button" className="account-text-button" onClick={()=>changeMode('signin')}>Back to sign in</button>}
           <p className="account-small">No Google account required. Your email is not displayed to other members of your circle.</p>
+          {!emailFlowsEnabled && <p className="account-small">Email verification and password recovery are not yet available. Use your own email address and keep your password safe; you cannot reset it yet.</p>}
         </form>
       </div>
     </div>

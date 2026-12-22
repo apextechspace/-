@@ -9,3 +9,6 @@ The account client uses Supabase email/password auth, not Google or Firebase. Us
 5. Guest progress stays local. Existing Firebase accounts and cloud data are not migrated. Users may choose to import their local guest progress at sign-in.
 
 Production is deliberately gated by VITE_SUPABASE_AUTH_READY=false until public email confirmation and recovery work. After configuring and testing SMTP and redirect URLs, set it to true and rebuild. Preview uses the project credentials for controlled testing.
+
+## Temporary no-email pilot
+For this pilot, in Authentication > Providers > Email, turn Confirm email off while retaining Email sign-in. Email ownership will not be verified and users cannot recover lost passwords. Do not treat the email as verified identity. Set VITE_SUPABASE_AUTH_READY=true only after this setting is confirmed and the signup/login flow has been tested. Keep VITE_SUPABASE_EMAIL_ENABLED unset or false until SMTP is configured and tested; then enable email verification, recovery and exact redirect URLs before broad production use. Existing pilot accounts will need an explicit email-ownership verification plan before relying on their email addresses.
