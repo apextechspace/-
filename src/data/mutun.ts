@@ -1,3 +1,4 @@
+import { EARLY_ACCESS_BOOKS } from './earlyAccessBooks';
 import { ILBIRI_BOOK } from './ilbiriBook';
 import { TUHFA_BOOK } from './tuhfaBook';
 import { PRAYER_BOOK } from './prayerBook';
@@ -790,9 +791,10 @@ export const MUTUN_BOOKS: MatnBook[] = [
   PRAYER_BOOK,
   ...ADDITIONAL_BOOKS,
   ...HIGHER_LEVEL_BOOKS,
+  ...EARLY_ACCESS_BOOKS,
 ];
 
-const curriculumOrder = CURRICULUM.flatMap(level=>level.items).filter((item): item is string=>typeof item==='string');
+const curriculumOrder = CURRICULUM.flatMap(level=>level.items).map(item=>typeof item==='string'?item:item.id);
 MUTUN_BOOKS.sort((a,b)=>curriculumOrder.indexOf(a.id)-curriculumOrder.indexOf(b.id));
 
 export function findBookAndStage(stageId: string): {
