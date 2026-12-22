@@ -58,11 +58,17 @@ export type BookId =
   | 'alfiyyah-ibn-malik'
   | 'shurut-al-salah'
   | 'tuhfat-al-atfal'
-  | 'ta-iyyat-al-ilbiri';
+  | 'ta-iyyat-al-ilbiri'
+  | 'daily-adhkar-adab'
+  | 'al-waraqat'
+  | 'unwan-al-hikam'
+  | 'al-rahbiyyah'
+  | 'zad-al-mustaqni'
+  | 'sahihayn-agreed';
 
 export type Discipline = 'Aqidah' | 'Hadith' | 'Grammar' | 'Adab' | 'Fiqh' | 'Tajwid';
 
-export type MustawaLevel = 1 | 2 | 3 | 4 | 5;
+export type MustawaLevel = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
 export interface ScholarProfile {
   id: string;
