@@ -4,6 +4,8 @@ export const MUSTAWA_LABELS: Record<
   MustawaLevel,
   { en: string; ar: string; subtitle: string }
 > = {
+  0: { en:'Preparatory', ar:'المستوى التمهيدي', subtitle:'Remembrance and manners' },
+  6: { en:'Level 6', ar:'المستوى السادس', subtitle:'Hadith memorization' },
   1: {
     en: 'Level 1',
     ar: 'المُستَوَى الأَوَّلُ',
@@ -32,6 +34,11 @@ export const MUSTAWA_LABELS: Record<
 };
 
 export const SCHOLARS: ScholarProfile[] = [
+  {id:'al-juwayni',name:'Abd al-Malik al-Juwayni',arabicName:'عبد الملك الجويني',era:'419–478 AH',origin:'Nishapur',bio:'Shafi‘i jurist and author of the introductory legal theory text Al-Waraqat. Biographical profile awaiting review.',disciplines:['Fiqh']},
+  {id:'al-busti',name:'Abu al-Fath al-Busti',arabicName:'أبو الفتح البستي',era:'d. 400 AH (reported)',origin:'Bost',bio:'Poet known for the poem of ethical counsel titled Unwan al-Hikam. Biographical profile awaiting review.',disciplines:['Adab']},
+  {id:'al-rahbi',name:'Muhammad ibn Ali al-Rahbi',arabicName:'محمد بن علي الرحبي',era:'d. 577 AH',origin:'Biographical details under review',bio:'Author of the didactic inheritance poem commonly known as Al-Rahbiyyah. Biographical profile awaiting review.',disciplines:['Fiqh']},
+  {id:'al-hajjawi',name:'Musa al-Hajjawi',arabicName:'موسى الحجاوي',era:'Biographical dates under review',origin:'Biographical details under review',bio:'Hanbali jurist and author of Zad al-Mustaqni. Biographical profile awaiting review.',disciplines:['Fiqh']},
+  {id:'rusukh-editorial',name:'Rusukh study collection',arabicName:'مجموعة رسوخ الدراسية',era:'Early access',origin:'Editorial compilation',bio:'This is an editorial selection of cited classical sources, not an ancient author or scholarly endorsement. Review is pending.',disciplines:['Adab','Hadith']},
   {
     id: 'al-ilbiri',
     name: 'Abu Ishaq Ibrahim al-Ilbiri',
