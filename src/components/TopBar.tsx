@@ -1,4 +1,4 @@
-import { ArrowUpRight, BookOpen, ChartNoAxesColumnIncreasing, GraduationCap, Moon, RotateCcw, Sun, Users } from 'lucide-react';
+import { ArrowUpRight, BookOpen, ChartNoAxesColumnIncreasing, GraduationCap, Moon, RotateCcw, Sun, Users, UserRound } from 'lucide-react';
 import { ActiveRoute } from '../types';
 import { BRAND } from '../brand';
 
@@ -9,6 +9,7 @@ interface TopBarProps {
   onPrimaryAction: () => void;
   darkMode: boolean;
   onToggleTheme: () => void;
+  signedIn: boolean;
 }
 
 const NAV_ITEMS = [
@@ -19,7 +20,7 @@ const NAV_ITEMS = [
   { id: 'progress', label: 'Progress', icon: ChartNoAxesColumnIncreasing },
 ] as const;
 
-export function TopBar({ activeRoute, onNavigate, primaryActionLabel, onPrimaryAction, darkMode, onToggleTheme }: TopBarProps) {
+export function TopBar({ activeRoute, onNavigate, primaryActionLabel, onPrimaryAction, darkMode, onToggleTheme, signedIn }: TopBarProps) {
   return (
     <>
       <header className="sanctuary-header">
@@ -35,6 +36,7 @@ export function TopBar({ activeRoute, onNavigate, primaryActionLabel, onPrimaryA
             ))}
           </nav>
           <div className="nav-actions">
+            <button type="button" className="nav-account" onClick={()=>onNavigate('classroom')} aria-label={signedIn?'My account':'Create an account or sign in'}><UserRound size={19}/><span>{signedIn?'Account':'Sign in'}</span></button>
             <button className="theme-control" type="button" onClick={onToggleTheme} aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'} title={darkMode ? 'Light mode' : 'Dark mode'}>
               {darkMode ? <Sun size={19} strokeWidth={1.7}/> : <Moon size={19} strokeWidth={1.7}/>}
             </button>

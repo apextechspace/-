@@ -111,9 +111,9 @@ export function createInitialProgress(): StudentProgress {
   };
 }
 
-export function loadProgress(): StudentProgress {
+export function loadProgress(uid: string | null = null): StudentProgress {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.localStorage.getItem(uid ? STORAGE_KEY + ':' + uid : STORAGE_KEY);
     if (!raw) return createInitialProgress();
     const parsed = JSON.parse(raw) as Partial<StudentProgress>;
     const defaults = createInitialProgress();
@@ -139,9 +139,9 @@ export function loadProgress(): StudentProgress {
   }
 }
 
-export function saveProgress(progress: StudentProgress): void {
+export function saveProgress(progress: StudentProgress, uid: string | null = null): void {
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    window.localStorage.setItem(uid ? STORAGE_KEY + ':' + uid : STORAGE_KEY, JSON.stringify(progress));
   } catch {
     // Ignore storage quota errors silently
   }

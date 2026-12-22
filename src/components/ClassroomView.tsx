@@ -1,5 +1,6 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
-import { User } from 'firebase/auth';
+import type { AccountUser as User } from '../account';
+import { AccountGate, PasswordRecovery } from './AccountGate';
 import {
   ArrowRight,
   BookOpen,
@@ -31,7 +32,10 @@ interface ClassroomViewProps {
   progress: StudentProgress;
   enrollments: UserEnrollmentDoc[];
   syncStatus: 'idle' | 'syncing' | 'synced' | 'error';
-  onSignIn: () => Promise<void>;
+  onImportGuest: (enabled: boolean) => void;
+  onGuest: () => void;
+  recovery: boolean;
+  onRecoveryDone: () => void;
   onSignOut: () => Promise<void>;
   onEnrollmentsChange: (next: UserEnrollmentDoc[]) => void;
   onOpenStage: (stageId: string, mode?: PracticeMode) => void;
@@ -67,14 +71,15 @@ export function ClassroomView({
   progress,
   enrollments,
   syncStatus,
-  onSignIn,
+  onImportGuest,
+  onGuest,
+  recovery,
+  onRecoveryDone,
   onSignOut,
   onEnrollmentsChange,
   onOpenStage,
   onShowToast,
 }: ClassroomViewProps) {
-  const [signingIn, setSigningIn] = useState(false);
-  const [authError, setAuthError] = useState<string | null>(null);
 
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [createTitle, setCreateTitle] = useState('');
@@ -154,17 +159,6 @@ export function ClassroomView({
     user && classroomDetail && classroomDetail.classroom.teacherId === user.uid
   );
 
-  const handleSignInClick = async () => {
-    setSigningIn(true);
-    setAuthError(null);
-    try {
-      await onSignIn();
-    } catch (err) {
-      setAuthError(readableError(err));
-    } finally {
-      setSigningIn(false);
-    }
-  };
 
   const handleCreateCircle = async (e: FormEvent) => {
     e.preventDefault();
@@ -299,88 +293,8 @@ export function ClassroomView({
     );
   }
 
-  if (!user) {
-    return (
-      <div className="workspace-page narrow-page mx-auto max-w-3xl px-6 py-12 md:py-20">
-        <div className="workspace-heading">
-          <p className="text-xs font-medium text-[#526058] dark:text-[#98A8A0]">
-            Study circles &amp; cloud sync
-          </p>
-          <h1 className="font-display mt-2 text-3xl font-semibold tracking-tight text-[#18221D] sm:text-4xl dark:text-[#EDF2EE]">
-            Classroom &amp; Halaqat
-          </h1>
-        </div>
-
-        <div className="classroom-welcome mt-8 rounded-lg border border-[#E0E5DD] bg-white p-6 sm:p-10 dark:border-[#23302B] dark:bg-[#141E1A]">
-          <span
-            dir="rtl"
-            className="font-arabic text-2xl text-[#14533C] dark:text-[#66BA95]"
-          >
-            حَلَقَاتُ الْعِلْمِ
-          </span>
-          <h2 className="font-display mt-3 text-2xl font-semibold text-[#18221D] dark:text-[#EDF2EE]">
-            Study together, keep every note saved
-          </h2>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#526058] dark:text-[#98A8A0]">
-            Sign in with Google to synchronize your memorization across all 13 classical
-            texts, back up personal study notes and streaks, and join or lead private
-            study circles using an invite code.
-          </p>
-
-          <dl className="mt-8 grid grid-cols-1 gap-6 border-t border-[#EBEEE9] pt-6 sm:grid-cols-3 dark:border-[#23302B]">
-            <div>
-              <dt className="text-sm font-semibold text-[#18221D] dark:text-[#EDF2EE]">
-                Cross-device sync
-              </dt>
-              <dd className="mt-1 text-xs leading-relaxed text-[#526058] dark:text-[#98A8A0]">
-                Pick up on your phone or laptop with XP, streaks, and notes intact.
-              </dd>
-            </div>
-            <div>
-              <dt className="text-sm font-semibold text-[#18221D] dark:text-[#EDF2EE]">
-                Private circles
-              </dt>
-              <dd className="mt-1 text-xs leading-relaxed text-[#526058] dark:text-[#98A8A0]">
-                Teachers share a 6-character code so only invited students join.
-              </dd>
-            </div>
-            <div>
-              <dt className="text-sm font-semibold text-[#18221D] dark:text-[#EDF2EE]">
-                Assigned passages
-              </dt>
-              <dd className="mt-1 text-xs leading-relaxed text-[#526058] dark:text-[#98A8A0]">
-                Post weekly reading lessons linked straight to the matn stage.
-              </dd>
-            </div>
-          </dl>
-
-          {authError && (
-            <p
-              role="alert"
-              className="mt-6 rounded-md border border-[#F2C6C2] bg-[#FEF3F2] px-4 py-2.5 text-xs text-[#B42318] dark:border-[#5D2926] dark:bg-[#2A1413] dark:text-[#F9A8A1]"
-            >
-              {authError}
-            </p>
-          )}
-
-          <div className="mt-8 flex flex-wrap items-center gap-4">
-            <button
-              type="button"
-              onClick={handleSignInClick}
-              disabled={signingIn}
-              className="inline-flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-md bg-[#14533C] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#0F402E] disabled:opacity-60 dark:bg-[#2B7A5B] dark:hover:bg-[#348E6A]"
-            >
-              <span>{signingIn ? 'Opening sign-in…' : 'Sign in with Google'}</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </button>
-            <p className="text-xs text-[#526058] dark:text-[#98A8A0]">
-              Your existing local progress will be kept and backed up on first sign-in.
-            </p>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  if (recovery && user) return <PasswordRecovery onDone={onRecoveryDone} />;
+  if (!user) return <AccountGate onGuest={onGuest} onImportGuest={onImportGuest} />;
 
   return (
     <div className="workspace-page mx-auto max-w-6xl px-6 py-10 md:py-14">
@@ -394,7 +308,7 @@ export function ClassroomView({
               ? 'Saving…'
               : syncStatus === 'error'
                 ? 'Sync paused'
-                : 'Saved to account'}
+                : syncStatus === 'synced' ? 'Saved to account' : 'Preparing account…'}
           </p>
           <h1 className="font-display mt-2 text-3xl font-semibold tracking-tight text-[#18221D] sm:text-4xl dark:text-[#EDF2EE]">
             Classroom &amp; Halaqat
@@ -444,13 +358,13 @@ export function ClassroomView({
               maxLength={8}
               value={joinCodeInput}
               onChange={(e) => setJoinCodeInput(e.target.value.toUpperCase())}
-              placeholder="Enter 6-letter code"
+              placeholder="Enter 8-character code"
               className="mt-1.5 min-h-[40px] w-full rounded-md border border-[#CBD3CA] bg-[#F8F9F6] px-3 text-sm tracking-wider text-[#18221D] uppercase placeholder:normal-case placeholder:tracking-normal focus:border-[#14533C] focus:outline-none dark:border-[#2E3E37] dark:bg-[#0E1512] dark:text-[#EDF2EE] dark:focus:border-[#4EA882]"
             />
           </div>
           <button
             type="submit"
-            disabled={joining || joinCodeInput.trim().length < 6}
+            disabled={joining || joinCodeInput.trim().length !== 8}
             className="min-h-[40px] cursor-pointer rounded-md border border-[#14533C] px-4 py-2 text-xs font-medium text-[#14533C] transition-colors hover:bg-[#14533C] hover:text-white disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#4EA882] dark:text-[#7CD0AB] dark:hover:bg-[#2B7A5B] dark:hover:text-white"
           >
             {joining ? 'Joining…' : 'Join'}
@@ -600,7 +514,7 @@ export function ClassroomView({
             No study circles yet
           </h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-[#526058] dark:text-[#98A8A0]">
-            Enter a 6-character invite code from your teacher above, or start your own
+            Enter a 8-character invite code from your teacher above, or start your own
             study circle to assign weekly passages.
           </p>
         </div>
