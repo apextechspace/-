@@ -8,7 +8,7 @@ const colors = ['#254f41','#6b3d36','#2e4765','#6e4a28','#54426c','#326361','#3c
 export function CurriculumRoadmap({books, progress, onStudy}: {books: MatnBook[]; progress: StudentProgress; onStudy:(stageId:string)=>void}) {
   const [active, setActive] = useState(1);
   const level = CURRICULUM.find(l=>l.level===active) ?? CURRICULUM[1];
-  const ready = level.items.filter(item=>typeof item==='string' && books.some(b=>b.id===item)).length;
+  const ready = level.items.filter(item=>books.some(b=>b.id===(typeof item==='string'?item:item.id))).length;
   const total = CURRICULUM.reduce((sum,l)=>sum+l.items.length,0);
   return <section className="roadmap" aria-label="Curriculum roadmap">
     <div className="roadmap-intro">
@@ -24,7 +24,7 @@ export function CurriculumRoadmap({books, progress, onStudy}: {books: MatnBook[]
     </div>
     <div className="roadmap-entries">
       {level.items.map((item,index)=>{
-        const book=typeof item==='string'?books.find(b=>b.id===item):undefined;
+        const book=books.find(b=>b.id===(typeof item==='string'?item:item.id));
         const planned=typeof item==='string'?undefined:item;
         const entry=book ?? planned;
         if(!entry)return null;
@@ -37,6 +37,6 @@ export function CurriculumRoadmap({books, progress, onStudy}: {books: MatnBook[]
           </div></article>
       })}
     </div>
-    <aside className="roadmap-note"><ScrollText size={20}/><div><strong>Built for the Ummah, reviewed with care.</strong><p>Planned titles are not yet learning modules. Arabic texts, translations, attributions and exercises will be checked before publication. Existing modules contain selected passages, not necessarily the entire book.</p></div></aside>
+    <aside className="roadmap-note"><ScrollText size={20}/><div><strong>Built for the Ummah, reviewed with care.</strong><p>Planned titles are not yet learning modules. Arabic texts, translations, attributions and exercises will be checked before publication. Existing modules may contain selected passages only. Early-access study aids and audio are not yet scholar-approved; report corrections before relying on them.</p></div></aside>
   </section>;
 }
