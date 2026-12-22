@@ -3,6 +3,12 @@ import { RotateCw, BookOpen } from 'lucide-react';
 import type { BookId, MatnBook } from '../types';
 
 const BINDINGS: Record<BookId, { leather: string; dark: string; foil: string; shelf: string }> = {
+  'daily-adhkar-adab': { leather:'#31594a', dark:'#142e23', foil:'#eddaab', shelf:'#b7c5b5' },
+  'al-waraqat': { leather:'#724b32', dark:'#382411', foil:'#ebd9a6', shelf:'#d5c1a9' },
+  'unwan-al-hikam': { leather:'#4c5c72', dark:'#202b3b', foil:'#e8d1a0', shelf:'#c2c7cf' },
+  'al-rahbiyyah': { leather:'#6c485e', dark:'#322132', foil:'#e9d3a8', shelf:'#d4c1d0' },
+  'zad-al-mustaqni': { leather:'#684e29', dark:'#372717', foil:'#f0d9a5', shelf:'#cdbb9d' },
+  'sahihayn-agreed': { leather:'#224b50', dark:'#102b30', foil:'#e5c98a', shelf:'#afc4bd' },
   'ta-iyyat-al-ilbiri': { leather:'#526046', dark:'#25301e', foil:'#eddaa5', shelf:'#c8cdb6' },
   'tuhfat-al-atfal': { leather:'#255c65', dark:'#123139', foil:'#f0d6a0', shelf:'#b7d0c9' },
   'shurut-al-salah': { leather:'#695644', dark:'#33291e', foil:'#efd3a4', shelf:'#d9c8ad' },
@@ -27,7 +33,7 @@ export function BookEdition({book}: {book: MatnBook}) {
   const style = {'--binding':color.leather,'--binding-dark':color.dark,'--foil':color.foil,'--shelf-color':color.shelf} as CSSProperties;
   return (
     <div className="edition-scene" style={style}>
-      <span className="edition-meta"><span>Level {book.mustawa}</span><span>{book.discipline}</span></span>
+      <span className="edition-meta"><span>{book.mustawa === 0 ? 'Preparatory' : 'Level '+book.mustawa}</span><span>{book.discipline}</span></span>
       <button type="button" className={'edition-turn' + (back ? ' is-turned' : '')} aria-label={back ? 'Show front cover of ' + book.title : 'Show back cover of ' + book.title} aria-pressed={back} onClick={()=>setBack(v=>!v)}>
         <span className="edition-book">
           <span className={'edition-face edition-front motif-' + book.motif} aria-hidden={back}>
