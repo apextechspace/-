@@ -1,9 +1,21 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Eye, EyeOff, RotateCcw, Square, Volume2 } from 'lucide-react';
 import { StageSection, StudentProgress } from '../types';
 import { removeTashkeel } from '../utils/progress';
 
 type HideStyle = 'blank' | 'first-letter';
+
+type ReviewedRecording = { src: string; narrator: string; kind: 'human' | 'synthetic'; reviewedBy: string };
+// Add a recording only after its exact passage, pronunciation and distribution rights have been checked.
+// Serve permanent audio files from /audio/ or an authorized HTTPS storage URL, never expiring preview links.
+const REVIEWED_RECORDINGS: Partial<Record<string, ReviewedRecording>> = {};
+
+function rankArabicVoice(voice: SpeechSynthesisVoice) {
+  const name = voice.name.toLowerCase();
+  return (/neural|natural|enhanced|premium|online/.test(name) ? 8 : 0)
+    + (voice.lang.toLowerCase() === 'ar-sa' ? 3 : 0)
+    + (voice.localService ? 0 : 1);
+}
 
 interface StudyStageProps {
   stage: StageSection;
@@ -58,12 +70,45 @@ export function StudyStage({
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [speechRate, setSpeechRate] = useState<0.85 | 1>(0.85);
   const [speechNote, setSpeechNote] = useState<string | null>(null);
+  const [arabicVoices, setArabicVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [voiceURI, setVoiceURI] = useState('');
+  const [repeat, setRepeat] = useState(false);
+  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const repeatRef = useRef(false);
+  const recording = REVIEWED_RECORDINGS[stage.id];
+
+  useEffect(() => {
+    repeatRef.current = repeat;
+  }, [repeat]);
+
+  useEffect(() => {
+    if (!('speechSynthesis' in window)) return;
+    const refresh = () => {
+      const voices = window.speechSynthesis.getVoices()
+        .filter(v => v.lang.toLowerCase().startsWith('ar'))
+        .sort((a, b) => rankArabicVoice(b) - rankArabicVoice(a));
+      setArabicVoices(voices);
+      setVoiceURI(previous => voices.some(v => v.voiceURI === previous) ? previous : voices[0]?.voiceURI ?? '');
+    };
+    refresh();
+    window.speechSynthesis.addEventListener('voiceschanged', refresh);
+    return () => window.speechSynthesis.removeEventListener('voiceschanged', refresh);
+  }, []);
+  
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.playbackRate = speechRate;
+  }, [speechRate, stage.id]);
 
   useEffect(() => {
     setHidePct(0);
     setPeekedIndices(new Set());
     setSpeechNote(null);
+    setIsSpeaking(false);
+    setRepeat(false);
+    utteranceRef.current = null;
     return () => {
+      utteranceRef.current = null;
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
         window.speechSynthesis.cancel();
       }
@@ -94,38 +139,55 @@ export function StudyStage({
   };
 
   const handleListen = () => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      setSpeechNote('Audio playback is unavailable in this browser.');
+    if (recording) {
+      const audio = audioRef.current;
+      if (!audio) return;
+      if (!audio.paused) { audio.pause(); return; }
+      audio.play().catch(() => setSpeechNote('Recording could not be played. Please try again.'));
       return;
     }
-
+    if (!('speechSynthesis' in window)) {
+      setSpeechNote('Arabic device reading is unavailable in this browser.');
+      return;
+    }
+    const synth = window.speechSynthesis;
     if (isSpeaking) {
-      window.speechSynthesis.cancel();
+      utteranceRef.current = null;
+      synth.cancel();
       setIsSpeaking(false);
       return;
     }
-
-    window.speechSynthesis.cancel();
-    const voices = window.speechSynthesis.getVoices();
-    const arabicVoice = voices.find((v) => v.lang.toLowerCase().startsWith('ar'));
-
-    const utterance = new SpeechSynthesisUtterance(
-      arabicVoice ? stage.arabicText : stage.englishTranslation
-    );
-    utterance.rate = speechRate;
-    if (arabicVoice) {
-      utterance.voice = arabicVoice;
-      utterance.lang = arabicVoice.lang;
-      setSpeechNote(null);
-    } else {
-      utterance.lang = 'en-US';
-      setSpeechNote('No Arabic voice installed; reading English translation aloud.');
+    const available = synth.getVoices().filter(v => v.lang.toLowerCase().startsWith('ar'))
+      .sort((a,b) => rankArabicVoice(b) - rankArabicVoice(a));
+    const voice = available.find(v => v.voiceURI === voiceURI) ?? available[0];
+    if (!voice) {
+      setSpeechNote('No Arabic voice is installed. Add an Arabic text-to-speech voice in your device settings, or wait for reviewed recordings.');
+      return;
     }
-
-    utterance.onend = () => setIsSpeaking(false);
-    utterance.onerror = () => setIsSpeaking(false);
-    setIsSpeaking(true);
-    window.speechSynthesis.speak(utterance);
+    utteranceRef.current = null;
+    synth.cancel();
+    setSpeechNote(null);
+    const start = () => {
+      const utterance = new SpeechSynthesisUtterance(stage.arabicText.replace(/۞/g, '، '));
+      utterance.voice = voice;
+      utterance.lang = voice.lang;
+      utterance.rate = speechRate;
+      utteranceRef.current = utterance;
+      utterance.onend = () => {
+        if (utteranceRef.current !== utterance) return;
+        if (repeatRef.current) start();
+        else { utteranceRef.current = null; setIsSpeaking(false); }
+      };
+      utterance.onerror = () => {
+        if (utteranceRef.current !== utterance) return;
+        utteranceRef.current = null;
+        setIsSpeaking(false);
+        setSpeechNote('Device reading stopped. Try another installed Arabic voice.');
+      };
+      setIsSpeaking(true);
+      synth.speak(utterance);
+    };
+    start();
   };
 
   const hiddenCount = arabicWords.filter(
@@ -212,19 +274,37 @@ export function StudyStage({
               {isSpeaking ? (
                 <>
                   <Square className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Stop</span>
+                  <span>{recording ? 'Pause' : 'Stop'}</span>
                 </>
               ) : (
                 <>
                   <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Listen</span>
+                  <span>{recording ? 'Listen' : 'Device voice'}</span>
                 </>
               )}
             </button>
           </div>
         </div>
 
-        {stage.id.startsWith('tuhfa-') && <p className="mt-3 text-xs text-[#526058] dark:text-[#98A8A0]">Browser audio is synthetic reading, not verified Tajwid recitation. Learn pronunciation with a teacher.</p>}
+        <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-[#526058] dark:text-[#98A8A0]">
+          {recording ? (
+            <><audio key={stage.id} ref={audioRef} src={recording.src} controls preload="none" loop={repeat}
+              onPlay={() => setIsSpeaking(true)} onPause={() => setIsSpeaking(false)} onEnded={() => setIsSpeaking(false)}
+              onError={() => setSpeechNote('The reviewed recording could not be loaded.')}
+              className="w-full max-w-md" aria-label="Reviewed Arabic passage recording"/>
+              <span>{recording.narrator} · {recording.kind === 'human' ? 'Human recording' : 'Synthetic narration'} · Reviewed by {recording.reviewedBy}</span></>
+          ) : (
+            <><span>Device-generated Arabic · not pronunciation-verified.</span>
+              {arabicVoices.length > 1 && <label className="flex items-center gap-2">Arabic voice
+                <select value={voiceURI} disabled={isSpeaking} onChange={e => setVoiceURI(e.target.value)}
+                  className="max-w-[230px] rounded border border-[#CBD3CA] bg-transparent p-1 dark:border-[#2E3E37]">
+                  {arabicVoices.map(v => <option key={v.voiceURI} value={v.voiceURI}>{v.name} ({v.lang})</option>)}
+                </select></label>}
+              <span>Reviewed recordings are being prepared.</span></>
+          )}
+          <label className="flex cursor-pointer items-center gap-1.5"><input type="checkbox" checked={repeat} onChange={e => setRepeat(e.target.checked)}/> Repeat passage</label>
+        </div>
+        {stage.id.startsWith('tuhfa-') && <p className="mt-2 text-xs text-[#526058] dark:text-[#98A8A0]">Learn Tajwid pronunciation with a qualified teacher. Synthetic reading is not Qur’an recitation.</p>}
         {speechNote && (
           <p className="mt-3 text-xs text-[#526058] dark:text-[#98A8A0]">{speechNote}</p>
         )}
