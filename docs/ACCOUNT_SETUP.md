@@ -7,3 +7,5 @@ The account client uses Supabase email/password auth, not Google or Firebase. Us
 3. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in Vercel. Never use a service-role key or DB password in frontend code.
 4. The SQL schema is already applied to the authorized project; don't replay blindly. Private circle tables cannot be queried directly by visitors; RPCs check verified accounts and membership.
 5. Guest progress stays local. Existing Firebase accounts and cloud data are not migrated. Users may choose to import their local guest progress at sign-in.
+
+Production is deliberately gated by VITE_SUPABASE_AUTH_READY=false until public email confirmation and recovery work. After configuring and testing SMTP and redirect URLs, set it to true and rebuild. Preview uses the project credentials for controlled testing.

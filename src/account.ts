@@ -2,7 +2,8 @@ import { createClient, type User as SupabaseUser } from '@supabase/supabase-js';
 
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-export const supabase = url && key ? createClient(url, key, {
+const authEnabled = import.meta.env.VITE_SUPABASE_AUTH_READY !== 'false';
+export const supabase = authEnabled && url && key ? createClient(url, key, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'rusukh-auth-v1' },
 }) : null;
 export interface AccountUser { uid: string; displayName: string; email: string; }
