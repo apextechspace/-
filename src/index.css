@@ -682,3 +682,43 @@ a.roadmap-source{text-decoration:underline;text-underline-offset:3px;}
 @media(max-width:850px){.account-page{margin-top:24px;grid-template-columns:1fr;max-width:650px}.account-story{border-radius:24px 24px 0 0;padding:36px}.account-story h1{max-width:none;font-size:45px}.account-story>p{max-width:none}.account-benefits{gap:16px;padding:21px 0}.account-panel{border-radius:0 0 24px 24px}.footer-main{grid-template-columns:1.4fr 1fr;gap:32px}}
 @media(max-width:620px){.account-page{padding:0 12px;margin-top:16px}.account-story{padding:29px 25px}.account-story h1{font-size:41px}.account-panel-inner{padding:25px 22px}.account-benefits small{font-size:12px}.footer-main{padding:35px 20px;grid-template-columns:1fr 1fr;gap:28px 18px}.footer-identity{grid-column:1/-1}.footer-bottom{padding:18px 20px}.footer-links button,.footer-links a{min-height:36px;font-size:12px}.nav-account{width:38px;min-height:38px}.footer-dialog-inner{padding:25px 20px}}
 @media(max-width:390px){.nav-continue span{display:none}.nav-continue{padding:0 10px}.nav-actions{gap:4px}.nav-account{width:35px}.footer-main{gap:22px 15px}.account-story h1{font-size:37px}}
+
+
+/* Responsive desktop shell — keep the library expansive, the reader focused. */
+@media (min-width: 1440px) {
+  .sanctuary-app { --desktop-shell: 2280px; --desktop-gutter: clamp(32px, 2.5vw, 64px); }
+  .sanctuary-nav,
+  .library-page,
+  .footer-main,
+  .footer-bottom {
+    width: 100%;
+    max-width: var(--desktop-shell);
+    padding-inline: var(--desktop-gutter);
+    box-sizing: border-box;
+  }
+  .library-hero { min-height: clamp(466px, 31vw, 590px); }
+  .hero-content {
+    max-width: 860px;
+    width: 60%;
+    padding-inline-start: clamp(53px, 3.8vw, 82px);
+  }
+  .hero-content > p { max-width: 58ch; }
+  .hero-quote { right: clamp(40px, 3vw, 64px); bottom: 36px; }
+  .hero-medallion { width: clamp(220px, 16vw, 305px); }
+  .journey-strip { gap: 18px; }
+  .journey-card { padding: 21px 24px; }
+  .next-study { gap: 28px; }
+  .sanctuary-main > .workspace-page:not(.narrow-page) {
+    max-width: min(1720px, var(--desktop-shell));
+    padding-inline: var(--desktop-gutter);
+  }
+}
+@media (min-width: 1536px) {
+  .book-grid, .scholar-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 22px;
+  }
+}
+@media (min-width: 2100px) {
+  .book-grid, .scholar-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
