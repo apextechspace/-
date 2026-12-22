@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import { ArrowDown, ArrowRight, BookOpen, ChevronDown, ChevronUp, Flame, GraduationCap, Search, Star, Target, Trophy, X, RotateCcw } from 'lucide-react';
-import { BRAND } from '../brand';
 import { findScholarById, MUSTAWA_LABELS, SCHOLARS } from '../data/scholars';
 import { Discipline, MatnBook, MustawaLevel, PracticeMode, StudentProgress } from '../types';
 import { getOrCreateStageProgress, getRankInfo, getTodayKey } from '../utils/progress';
@@ -132,7 +131,7 @@ export function LibraryView({
     <div className="library-page">
       <section className="library-hero" aria-labelledby="hero-title">
         <div className="hero-photo" aria-hidden="true">
-          <img src="/src/assets/images/hero_manuscript_desk_1797614526514.jpg" alt="" fetchPriority="high" />
+          <img src="/images/rusukh-sanctuary.webp" alt="" fetchPriority="high" />
           <div className="hero-veil" />
         </div>
         <div className="hero-content">
@@ -151,7 +150,6 @@ export function LibraryView({
             <span><BookOpen size={15}/>{books.length} classical texts</span><span><GraduationCap size={16}/>Preparatory + 6 levels</span><span><RotateCcw size={15}/>Spaced review</span>
           </div>
         </div>
-        <div className="hero-quote" aria-hidden="true"><div className="hero-medallion"><span lang="ar" dir="rtl">{BRAND.arabic}</span><div className="hero-seal-rule"/><small lang="ar" dir="rtl">ثَبَاتُ العِلْمِ</small></div></div>
       </section>
 
       <section className="journey-strip" aria-label="Study summary">

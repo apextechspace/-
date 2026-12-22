@@ -722,3 +722,15 @@ a.roadmap-source{text-decoration:underline;text-underline-offset:3px;}
 @media (min-width: 2100px) {
   .book-grid, .scholar-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
+
+/* Sanctuary of knowledge: original hero artwork, composed for headline legibility. */
+.hero-photo { inset: 0; }
+.hero-photo img { object-position: 58% 57%; }
+.hero-veil {
+  background: linear-gradient(90deg, #102b22ee 0%, #102b22d9 22%, #102b227a 43%, #102b2214 68%, transparent 100%),
+              linear-gradient(0deg, #0b211845, transparent 55%);
+}
+@media (max-width: 620px) {
+  .hero-photo img { object-position: 68% center; }
+  .hero-veil { background: linear-gradient(90deg, #102920f5 0%, #102920c9 65%, #1029209a 100%), linear-gradient(0deg,#102920c7,transparent 75%); }
+}
