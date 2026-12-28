@@ -525,7 +525,7 @@ export default function App() {
         )}
       </main>
 
-      <SiteFooter navigate={handleNavigate} darkMode={progress.preferences.darkMode} toggleTheme={()=>handleTogglePref('darkMode')} signedIn={Boolean(cloudUser)} synced={Boolean(cloudUser && syncStatus === 'synced')} />
+      <SiteFooter passage={activeRoute==='practice' ? currentSelection.book.title+' · '+currentSelection.stage.title+' ('+currentSelection.stage.id+')' : undefined} navigate={handleNavigate} darkMode={progress.preferences.darkMode} toggleTheme={()=>handleTogglePref('darkMode')} signedIn={Boolean(cloudUser)} synced={Boolean(cloudUser && syncStatus === 'synced')} />
 
       {/* Subtle transient feedback toast */}
       {toastMessage && (

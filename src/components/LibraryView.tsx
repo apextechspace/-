@@ -7,6 +7,12 @@ import { BookEdition } from './BookEdition';
 import { ScholarDialog } from './ScholarDialog';
 import { CurriculumRoadmap } from './CurriculumRoadmap';
 
+function searchKey(value: string) {
+  return value.normalize('NFKD').toLowerCase().replace(/\p{M}|ـ/gu, '')
+    .replace(/ٱ/g,'ا').replace(/ى/g,'ي').replace(/[’'‘ʼʿʾ]/g,'')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+}
+
 interface LibraryViewProps {
   books: MatnBook[];
   progress: StudentProgress;
@@ -60,7 +66,7 @@ export function LibraryView({
   const activeScholar = selectedScholarId ? findScholarById(selectedScholarId) : null;
 
   const filteredBooks = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = searchKey(searchQuery);
     return books
       .filter((b) => selectedLevel === 'All' || b.mustawa === selectedLevel)
       .filter((b) => selectedDiscipline === 'All' || b.discipline === selectedDiscipline)
@@ -68,17 +74,17 @@ export function LibraryView({
       .map((book) => {
         if (!q) return book;
         const bookMatches =
-          book.title.toLowerCase().includes(q) ||
-          book.arabicTitle.includes(q) ||
-          book.author.toLowerCase().includes(q) ||
-          book.authorArabic.includes(q) ||
-          book.discipline.toLowerCase().includes(q);
+          searchKey(book.title).includes(q) ||
+          searchKey(book.arabicTitle).includes(q) ||
+          searchKey(book.author).includes(q) ||
+          searchKey(book.authorArabic).includes(q) ||
+          searchKey(book.discipline).includes(q);
         if (bookMatches) return book;
         const matchingStages = book.stages.filter(
           (s) =>
-            s.title.toLowerCase().includes(q) ||
-            s.arabicTitle.includes(q) ||
-            s.summary.toLowerCase().includes(q)
+            searchKey(s.title).includes(q) ||
+            searchKey(s.arabicTitle).includes(q) ||
+            searchKey(s.summary).includes(q) || searchKey(s.arabicText).includes(q) || searchKey(s.englishTranslation).includes(q)
         );
         return matchingStages.length > 0 ? { ...book, stages: matchingStages } : null;
       })
@@ -86,17 +92,17 @@ export function LibraryView({
   }, [books, selectedLevel, selectedDiscipline, selectedScholarId, searchQuery]);
 
   const filteredScholars = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = searchKey(searchQuery);
     return SCHOLARS.filter((s) => {
       if (selectedDiscipline !== 'All' && !s.disciplines.includes(selectedDiscipline)) {
         return false;
       }
       if (!q) return true;
       return (
-        s.name.toLowerCase().includes(q) ||
-        s.arabicName.includes(q) ||
-        s.origin.toLowerCase().includes(q) ||
-        s.bio.toLowerCase().includes(q)
+        searchKey(s.name).includes(q) ||
+        searchKey(s.arabicName).includes(q) ||
+        searchKey(s.origin).includes(q) ||
+        searchKey(s.bio).includes(q)
       );
     });
   }, [selectedDiscipline, searchQuery]);
@@ -147,7 +153,7 @@ export function LibraryView({
             </button>
           </div>
           <div className="hero-meta">
-            <span><BookOpen size={15}/>{books.length} classical texts</span><span><GraduationCap size={16}/>Preparatory + 6 levels</span><span><RotateCcw size={15}/>Spaced review</span>
+            <span><BookOpen size={15}/>{books.length} texts with lessons</span><span><GraduationCap size={16}/>6-level study path</span><span><RotateCcw size={15}/>Spaced review</span>
           </div>
         </div>
       </section>
@@ -185,7 +191,7 @@ export function LibraryView({
           <div>
             <p className="small-label">THE CURRICULUM · <span lang="ar" dir="rtl">المتون العلمية</span></p>
             <h2 id="library-heading">{browseMode === 'curriculum' ? 'The classical library' : browseMode === 'path' ? 'Your study path' : 'Scholars of the texts'}</h2>
-            <p>{browseMode === 'curriculum' ? 'Explore beautifully bound editions, discover their authors, and choose your next passage.' : browseMode === 'path' ? 'A progressive curriculum, from the preparatory stage through advanced hadith study.' : 'Meet the scholars behind the texts and discover their lives and works.'}</p>
+            <p>{browseMode === 'curriculum' ? 'Early access · Selected passages from Levels 1–5. Open Study path for Level 6 source comparisons and planned texts.' : browseMode === 'path' ? 'A progressive curriculum, from the preparatory stage through advanced hadith study.' : 'Meet the scholars behind the texts and discover their lives and works.'}</p>
           </div>
           <div className="view-switch" role="tablist" aria-label="Browse mode">
             <button type="button" role="tab" aria-selected={browseMode==='path'} className={browseMode==='path'?'selected':''} onClick={()=>setBrowseMode('path')}><GraduationCap size={16}/>Study path</button>
@@ -199,7 +205,7 @@ export function LibraryView({
             <div className="discipline-filters" role="tablist" aria-label="Filter by discipline">
               {disciplines.map((d)=><button key={d} type="button" role="tab" aria-selected={selectedDiscipline===d} className={selectedDiscipline===d?'selected':''} onClick={()=>setSelectedDiscipline(d)}>{d === 'All' ? 'All disciplines' : d}</button>)}
             </div>
-            <div className="search-field"><Search size={19} strokeWidth={1.7} aria-hidden="true"/><input type="search" aria-label="Search library" value={searchQuery} onChange={e=>setSearchQuery(e.target.value)} placeholder={browseMode==='curriculum'?'Search books, authors, passages…':'Search scholars…'}/>{searchQuery && <button aria-label="Clear search" type="button" onClick={()=>setSearchQuery('')}><X size={16}/></button>}</div>
+            <div className="search-field"><Search size={19} strokeWidth={1.7} aria-hidden="true"/><input type="search" dir="auto" aria-label="Search library" value={searchQuery} onChange={e=>setSearchQuery(e.target.value)} placeholder={browseMode==='curriculum'?'Search books, authors, passages…':'Search scholars…'}/>{searchQuery && <button aria-label="Clear search" type="button" onClick={()=>setSearchQuery('')}><X size={16}/></button>}</div>
           </div>
           {browseMode==='curriculum' && <div className="levels-line" role="group" aria-label="Filter by Mustawa level">
             <span className="level-label">Study level</span>

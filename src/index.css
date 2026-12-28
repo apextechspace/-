@@ -734,3 +734,12 @@ a.roadmap-source{text-decoration:underline;text-underline-offset:3px;}
   .hero-photo img { object-position: 68% center; }
   .hero-veil { background: linear-gradient(90deg, #102920f5 0%, #102920c9 65%, #1029209a 100%), linear-gradient(0deg,#102920c7,transparent 75%); }
 }
+
+.comparison { color:var(--rus-ink); margin-block:24px; }
+.comparison h3 { font:600 23px Fraunces,serif; }
+.comparison p { color:var(--rus-muted); line-height:1.7; font-size:14px; margin:6px 0 14px; max-width:76ch; }
+.comparison>div { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:16px; }
+.comparison article { background:var(--rus-surface); border:1px solid var(--rus-border); border-radius:16px; padding:20px; display:flex; flex-direction:column; align-items:flex-start; }
+.comparison article div { display:flex; gap:15px; flex-wrap:wrap; margin-top:auto; }
+.comparison a { font-size:13px; color:var(--rus-emerald); text-decoration:underline; text-underline-offset:4px; }
+.comparison button { margin-top:16px; }

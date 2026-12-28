@@ -10,6 +10,13 @@ type ReviewedRecording = { src: string; narrator: string; kind: 'human' | 'synth
 // Serve permanent audio files from /audio/ or an authorized HTTPS storage URL, never expiring preview links.
 const REVIEWED_RECORDINGS: Partial<Record<string, ReviewedRecording>> = {};
 
+function preference(key: string) {
+  try { return localStorage.getItem('rusukh-tts-'+key) || ''; } catch { return ''; }
+}
+function remember(key: string, value: string) {
+  try { localStorage.setItem('rusukh-tts-'+key, value); } catch { /* session only */ }
+}
+
 function rankArabicVoice(voice: SpeechSynthesisVoice) {
   const name = voice.name.toLowerCase();
   return (/neural|natural|enhanced|premium|online/.test(name) ? 8 : 0)
@@ -68,7 +75,7 @@ export function StudyStage({
   const [hideStyle, setHideStyle] = useState<HideStyle>('blank');
   const [peekedIndices, setPeekedIndices] = useState<Set<number>>(new Set());
   const [isSpeaking, setIsSpeaking] = useState(false);
-  const [speechRate, setSpeechRate] = useState<0.85 | 1>(0.85);
+  const [speechRate, setSpeechRate] = useState<0.85 | 1>(()=>preference('speed')==='1'?1:0.85);
   const [speechNote, setSpeechNote] = useState<string | null>(null);
   const [arabicVoices, setArabicVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [voiceURI, setVoiceURI] = useState('');
@@ -89,7 +96,8 @@ export function StudyStage({
         .filter(v => v.lang.toLowerCase().startsWith('ar'))
         .sort((a, b) => rankArabicVoice(b) - rankArabicVoice(a));
       setArabicVoices(voices);
-      setVoiceURI(previous => voices.some(v => v.voiceURI === previous) ? previous : voices[0]?.voiceURI ?? '');
+      const saved = preference('voice');
+      setVoiceURI(previous => voices.some(v=>v.voiceURI===saved) ? saved : voices.some(v => v.voiceURI === previous) ? previous : voices[0]?.voiceURI ?? '');
     };
     refresh();
     window.speechSynthesis.addEventListener('voiceschanged', refresh);
@@ -167,15 +175,23 @@ export function StudyStage({
     utteranceRef.current = null;
     synth.cancel();
     setSpeechNote(null);
-    const start = () => {
-      const utterance = new SpeechSynthesisUtterance(stage.arabicText.replace(/۞/g, '، '));
+    const parts = stage.arabicText.replace(/۞/g, '، ').split(/(?<=[،؛؟.!])\s+|\n+/)
+      .flatMap(line => line.trim().split(/\s+/).reduce<string[]>((chunks,word)=>{
+        if (!chunks.length || chunks[chunks.length-1].length+word.length>170) chunks.push(word);
+        else chunks[chunks.length-1]+=' '+word;
+        return chunks;
+      },[])).filter(Boolean);
+    if (!parts.length) return;
+    const start = (index=0) => {
+      const utterance = new SpeechSynthesisUtterance(parts[index]);
       utterance.voice = voice;
       utterance.lang = voice.lang;
       utterance.rate = speechRate;
       utteranceRef.current = utterance;
       utterance.onend = () => {
         if (utteranceRef.current !== utterance) return;
-        if (repeatRef.current) start();
+        if (index+1<parts.length) start(index+1);
+        else if (repeatRef.current) start();
         else { utteranceRef.current = null; setIsSpeaking(false); }
       };
       utterance.onerror = () => {
@@ -260,7 +276,7 @@ export function StudyStage({
 
             <button
               type="button"
-              onClick={() => setSpeechRate((r) => (r === 0.85 ? 1 : 0.85))}
+              disabled={isSpeaking && !recording} onClick={() => {const speed = speechRate===1?0.85:1; remember('speed',String(speed)); setSpeechRate(speed)}}
               className="min-h-[36px] cursor-pointer rounded-md bg-[#F0F3EE] px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-[#38463F] tabular-nums hover:bg-[#E4E9E2] dark:bg-[#1E2B25] dark:text-[#C5D1CA]"
               title="Toggle reading speed"
             >
@@ -296,7 +312,7 @@ export function StudyStage({
           ) : (
             <><span>Device-generated Arabic · not pronunciation-verified.</span>
               {arabicVoices.length > 1 && <label className="flex items-center gap-2">Arabic voice
-                <select value={voiceURI} disabled={isSpeaking} onChange={e => setVoiceURI(e.target.value)}
+                <select value={voiceURI} disabled={isSpeaking} aria-label="Arabic voice" onChange={e => {remember('voice',e.target.value); setVoiceURI(e.target.value)}}
                   className="max-w-[230px] rounded border border-[#CBD3CA] bg-transparent p-1 dark:border-[#2E3E37]">
                   {arabicVoices.map(v => <option key={v.voiceURI} value={v.voiceURI}>{v.name} ({v.lang})</option>)}
                 </select></label>}
