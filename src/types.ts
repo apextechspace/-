@@ -34,6 +34,8 @@ export interface StageSection {
   arabicText: string;
   transliteration: string;
   englishTranslation: string;
+  referenceUrl?: string;
+  referenceLabel?: string;
   evidenceRef?: string;
   evidenceArabic?: string;
   evidenceTranslation?: string;
@@ -43,6 +45,15 @@ export interface StageSection {
 }
 
 export type BookId =
+  | 'daily-adhkar-adab'
+  | 'al-waraqat'
+  | 'unwan-al-hikam'
+  | 'al-rahbiyyah'
+  | 'zad-al-mustaqni'
+  | 'sahihayn-agreed'
+  | 'bukhari-afrad'
+  | 'muslim-afrad'
+  | 'zawaid-hadith'
   | 'usul-al-thalatha'
   | 'qawaid-al-arba'
   | 'nawawi-forty'
@@ -60,9 +71,9 @@ export type BookId =
   | 'tuhfat-al-atfal'
   | 'ta-iyyat-al-ilbiri';
 
-export type Discipline = 'Aqidah' | 'Hadith' | 'Grammar' | 'Adab' | 'Fiqh' | 'Tajwid';
+export type Discipline = 'Inheritance' | 'Usul al-Fiqh' | 'Aqidah' | 'Hadith' | 'Grammar' | 'Adab' | 'Fiqh' | 'Tajwid';
 
-export type MustawaLevel = 1 | 2 | 3 | 4 | 5;
+export type MustawaLevel = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
 export interface ScholarProfile {
   id: string;

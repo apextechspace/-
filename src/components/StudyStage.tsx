@@ -1,3 +1,4 @@
+import {playArabic,stopArabic} from '../arabicVoice';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Eye, EyeOff, RotateCcw, Square, Volume2 } from 'lucide-react';
 import { StageSection, StudentProgress } from '../types';
@@ -74,6 +75,7 @@ export function StudyStage({
   const [hidePct, setHidePct] = useState(0);
   const [hideStyle, setHideStyle] = useState<HideStyle>('blank');
   const [peekedIndices, setPeekedIndices] = useState<Set<number>>(new Set());
+  const [neural,setNeural]=useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [speechRate, setSpeechRate] = useState<0.85 | 1>(()=>preference('speed')==='1'?1:0.85);
   const [speechNote, setSpeechNote] = useState<string | null>(null);
@@ -109,6 +111,7 @@ export function StudyStage({
   }, [speechRate, stage.id]);
 
   useEffect(() => {
+    setNeural(false);
     setHidePct(0);
     setPeekedIndices(new Set());
     setSpeechNote(null);
@@ -116,6 +119,7 @@ export function StudyStage({
     setRepeat(false);
     utteranceRef.current = null;
     return () => {
+      stopArabic();
       utteranceRef.current = null;
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
         window.speechSynthesis.cancel();
@@ -276,7 +280,7 @@ export function StudyStage({
 
             <button
               type="button"
-              disabled={isSpeaking && !recording} onClick={() => {const speed = speechRate===1?0.85:1; remember('speed',String(speed)); setSpeechRate(speed)}}
+              disabled={neural || (isSpeaking && !recording)} onClick={() => {const speed = speechRate===1?0.85:1; remember('speed',String(speed)); setSpeechRate(speed)}}
               className="min-h-[36px] cursor-pointer rounded-md bg-[#F0F3EE] px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-[#38463F] tabular-nums hover:bg-[#E4E9E2] dark:bg-[#1E2B25] dark:text-[#C5D1CA]"
               title="Toggle reading speed"
             >
@@ -284,7 +288,7 @@ export function StudyStage({
             </button>
             <button
               type="button"
-              onClick={handleListen}
+              disabled={neural} onClick={handleListen}
               className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-md border border-[#CBD3CA] px-3 py-1.5 text-xs font-medium whitespace-nowrap text-[#18221D] transition-colors hover:bg-[#F0F3EE] dark:border-[#2E3E37] dark:text-[#EDF2EE] dark:hover:bg-[#1E2B25]"
             >
               {isSpeaking ? (
@@ -310,7 +314,12 @@ export function StudyStage({
               className="w-full max-w-md" aria-label="Reviewed Arabic passage recording"/>
               <span>{recording.narrator} · {recording.kind === 'human' ? 'Human recording' : 'Synthetic narration'} · Reviewed by {recording.reviewedBy}</span></>
           ) : (
-            <><span>Device-generated Arabic · not pronunciation-verified.</span>
+            <><span><button type="button" className="inline-flex items-center gap-2 rounded-lg bg-[#205541] px-4 py-3 font-semibold text-white disabled:opacity-50" disabled={isSpeaking} onClick={()=>{
+                if(neural){stopArabic();setNeural(false);setSpeechNote(null);return}
+                setNeural(true);
+                void playArabic(stage.arabicText,speechRate,()=>repeatRef.current,setSpeechNote,()=>setNeural(false));
+              }}>{neural?<Square size={15}/>:<Volume2 size={15}/>}{neural?'Stop narration':'Listen in Arabic'}</button></span>
+              <span className="max-w-md">Kareem · Neural voice · First use downloads about 60 MB. Synthetic pronunciation awaits review. <a href="/voice/NOTICE.md" className="underline" target="_blank" rel="noreferrer">Voice credits</a></span>
               {arabicVoices.length > 1 && <label className="flex items-center gap-2">Arabic voice
                 <select value={voiceURI} disabled={isSpeaking} aria-label="Arabic voice" onChange={e => {remember('voice',e.target.value); setVoiceURI(e.target.value)}}
                   className="max-w-[230px] rounded border border-[#CBD3CA] bg-transparent p-1 dark:border-[#2E3E37]">
@@ -322,7 +331,7 @@ export function StudyStage({
         </div>
         {stage.id.startsWith('tuhfa-') && <p className="mt-2 text-xs text-[#526058] dark:text-[#98A8A0]">Learn Tajwid pronunciation with a qualified teacher. Synthetic reading is not Qur’an recitation.</p>}
         {speechNote && (
-          <p className="mt-3 text-xs text-[#526058] dark:text-[#98A8A0]">{speechNote}</p>
+          <p role="status" className="mt-3 text-xs text-[#526058] dark:text-[#98A8A0]">{speechNote}</p>
         )}
 
         {/* Primary Arabic Passage */}

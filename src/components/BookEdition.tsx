@@ -3,6 +3,15 @@ import { RotateCw, BookOpen } from 'lucide-react';
 import type { BookId, MatnBook } from '../types';
 
 const BINDINGS: Record<BookId, { leather: string; dark: string; foil: string; shelf: string }> = {
+  'daily-adhkar-adab': { leather:'#40596a', dark:'#17282a', foil:'#f1d49c', shelf:'#d2c9b6' },
+  'al-waraqat': { leather:'#6c4034', dark:'#17282a', foil:'#f1d49c', shelf:'#d2c9b6' },
+  'unwan-al-hikam': { leather:'#255345', dark:'#17282a', foil:'#f1d49c', shelf:'#d2c9b6' },
+  'al-rahbiyyah': { leather:'#524265', dark:'#17282a', foil:'#f1d49c', shelf:'#d2c9b6' },
+  'zad-al-mustaqni': { leather:'#40596a', dark:'#17282a', foil:'#f1d49c', shelf:'#d2c9b6' },
+  'sahihayn-agreed': { leather:'#6c4034', dark:'#17282a', foil:'#f1d49c', shelf:'#d2c9b6' },
+  'bukhari-afrad': { leather:'#255345', dark:'#17282a', foil:'#f1d49c', shelf:'#d2c9b6' },
+  'muslim-afrad': { leather:'#524265', dark:'#17282a', foil:'#f1d49c', shelf:'#d2c9b6' },
+  'zawaid-hadith': { leather:'#40596a', dark:'#17282a', foil:'#f1d49c', shelf:'#d2c9b6' },
   'ta-iyyat-al-ilbiri': { leather:'#526046', dark:'#25301e', foil:'#eddaa5', shelf:'#c8cdb6' },
   'tuhfat-al-atfal': { leather:'#255c65', dark:'#123139', foil:'#f0d6a0', shelf:'#b7d0c9' },
   'shurut-al-salah': { leather:'#695644', dark:'#33291e', foil:'#efd3a4', shelf:'#d9c8ad' },
@@ -27,7 +36,7 @@ export function BookEdition({book}: {book: MatnBook}) {
   const style = {'--binding':color.leather,'--binding-dark':color.dark,'--foil':color.foil,'--shelf-color':color.shelf} as CSSProperties;
   return (
     <div className="edition-scene" style={style}>
-      <span className="edition-meta"><span>Level {book.mustawa}</span><span>{book.discipline}</span></span>
+      <span className="edition-meta"><span>{book.mustawa===0?'Preparatory':'Level '+book.mustawa}</span><span>{book.discipline}</span></span>
       <button type="button" className={'edition-turn' + (back ? ' is-turned' : '')} aria-label={back ? 'Show front cover of ' + book.title : 'Show back cover of ' + book.title} aria-pressed={back} onClick={()=>setBack(v=>!v)}>
         <span className="edition-book">
           <span className={'edition-face edition-front motif-' + book.motif} aria-hidden={back}>

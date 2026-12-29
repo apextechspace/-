@@ -4,6 +4,8 @@ export const MUSTAWA_LABELS: Record<
   MustawaLevel,
   { en: string; ar: string; subtitle: string }
 > = {
+  0: { en:'Preparatory', ar:'المستوى التمهيدي', subtitle:'Remembrance and manners' },
+  6: { en:'Level 6', ar:'المستوى السادس', subtitle:'Hadith study' },
   1: {
     en: 'Level 1',
     ar: 'المُستَوَى الأَوَّلُ',

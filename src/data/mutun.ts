@@ -1,3 +1,4 @@
+import { SELECTED_READINGS } from './selectedReadings';
 import { ILBIRI_BOOK } from './ilbiriBook';
 import { TUHFA_BOOK } from './tuhfaBook';
 import { PRAYER_BOOK } from './prayerBook';
@@ -790,6 +791,7 @@ export const MUTUN_BOOKS: MatnBook[] = [
   PRAYER_BOOK,
   ...ADDITIONAL_BOOKS,
   ...HIGHER_LEVEL_BOOKS,
+  ...SELECTED_READINGS,
 ];
 
 const curriculumOrder = CURRICULUM.flatMap(level=>level.items).filter((item): item is string=>typeof item==='string');

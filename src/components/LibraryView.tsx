@@ -82,8 +82,8 @@ export function LibraryView({
   const dailyPct = Math.min(100, Math.round(todayXp / Math.max(1, progress.dailyGoalXp) * 100));
   const masteryPct = Math.round(masteredStages / Math.max(1, totalStages) * 100);
 
-  const disciplines: ('All' | Discipline)[] = ['All', 'Aqidah', 'Hadith', 'Grammar', 'Adab', 'Fiqh', 'Tajwid'];
-  const levels: ('All' | MustawaLevel)[] = ['All', 1, 2, 3, 4, 5];
+  const disciplines: ('All' | Discipline)[] = ['All', 'Aqidah', 'Hadith', 'Grammar', 'Adab', 'Fiqh', 'Tajwid', 'Usul al-Fiqh', 'Inheritance'];
+  const levels: ('All' | MustawaLevel)[] = ['All', 0, 1, 2, 3, 4, 5, 6];
 
   const activeScholar = selectedScholarId ? findScholarById(selectedScholarId) : null;
 
@@ -175,7 +175,7 @@ export function LibraryView({
             </button>
           </div>
           <div className="hero-meta">
-            <span><BookOpen size={15}/>{books.length} texts with lessons</span><span><GraduationCap size={16}/>6-level study path</span><span><RotateCcw size={15}/>Spaced review</span><VisitCount/>
+            <span><BookOpen size={15}/>{books.length} study collections</span><span><GraduationCap size={16}/>6-level study path</span><span><RotateCcw size={15}/>Spaced review</span><VisitCount/>
           </div>
         </div>
       </section>
@@ -213,7 +213,7 @@ export function LibraryView({
           <div>
             <p className="small-label">THE CURRICULUM · <span lang="ar" dir="rtl">المتون العلمية</span></p>
             <h2 id="library-heading">{browseMode === 'curriculum' ? 'The classical library' : browseMode === 'path' ? 'Your study path' : 'Scholars of the texts'}</h2>
-            <p>{browseMode === 'curriculum' ? 'Early access · Selected passages from Levels 1–5. Open Study path for Level 6 source comparisons and planned texts.' : browseMode === 'path' ? 'A progressive curriculum, from the preparatory stage through advanced hadith study.' : 'Meet the scholars behind the texts and discover their lives and works.'}</p>
+            <p>{browseMode === 'curriculum' ? 'Early access · Selected passages across all six levels. Study with a teacher while scholarly review continues.' : browseMode === 'path' ? 'A progressive curriculum, from the preparatory stage through advanced hadith study.' : 'Meet the scholars behind the texts and discover their lives and works.'}</p>
           </div>
           <div className="view-switch" role="tablist" aria-label="Browse mode">
             <button type="button" role="tab" aria-selected={browseMode==='path'} className={browseMode==='path'?'selected':''} onClick={()=>setBrowseMode('path')}><GraduationCap size={16}/>Study path</button>
@@ -263,7 +263,7 @@ export function LibraryView({
               return <article className="book-card" key={book.id}>
                 <BookEdition book={book}/>
                 <div className="book-info">
-                  <div className="book-text"><h3>{book.title}</h3><button type="button" className="author-link" onClick={()=>setProfileId(book.scholarId)}>{book.author}<ArrowRight size={13} aria-hidden="true"/></button><p className="book-description">{book.description}</p></div>
+                  <div className="book-text"><h3>{book.title}</h3>{book.scholarId?<button type="button" className="author-link" onClick={()=>setProfileId(book.scholarId)}>{book.author}<ArrowRight size={13} aria-hidden="true"/></button>:<span className="author-link">{book.author}</span>}<p className="book-description">{book.description}</p></div>
                   <div className="book-progress"><div className="book-progress-info"><span>{completedCount}/{book.stages.length} mastered</span><strong>{pct}%</strong></div><div className="journey-meter" role="progressbar" aria-label={book.title+' mastery'} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><span style={{width:pct+'%'}}/></div></div>
                   <div className="book-actions">
                     <button type="button" className="book-start" onClick={()=>onStartStage(firstStage.id,'study')}>{completedCount>0?'Continue':'Start study'}<ArrowRight size={16}/></button>

@@ -52,6 +52,6 @@ export function CurriculumRoadmap({books, progress, onStudy}: {books: MatnBook[]
           </div></article>
       })}
     </div>
-    <aside className="roadmap-note"><ScrollText size={20}/><div><strong>Early access · Scholarly review pending</strong><p>Planned titles are not yet learning modules. Arabic texts, translations, attributions and exercises will be checked before publication. Existing modules contain selected passages, not necessarily the entire book.</p></div></aside>
+    <aside className="roadmap-note"><ScrollText size={20}/><div><strong>Early access · Scholarly review pending</strong><p>These are selected readings. Arabic, translations, exercises and level placements await scholarly review. Verify each passage with a teacher.</p></div></aside>
   </section>;
 }

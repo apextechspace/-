@@ -26,15 +26,7 @@ export const CURRICULUM: CurriculumLevel[] = [
     "focus": "Daily remembrance & character",
     "summary": "Build the habits and manners of a student of knowledge before undertaking longer memorization texts.",
     "items": [
-      {
-        "id": "daily-adhkar-adab",
-        "title": "Daily Adhkar & Adab",
-        "arabicTitle": "الأذكار والآداب",
-        "author": "Rusukh study collection (planned)",
-        "authorArabic": "مجموعة دراسية",
-        "discipline": "Adab",
-        "description": "A short, independently prepared collection of verified remembrances and prophetic manners."
-      }
+      "daily-adhkar-adab"
     ]
   },
   {
@@ -83,36 +75,9 @@ export const CURRICULUM: CurriculumLevel[] = [
     "focus": "Depth & understanding",
     "summary": "Study legal methodology, inheritance, moral wisdom, intermediate grammar and a classical creed.",
     "items": [
-      {
-        "id": "al-waraqat",
-        "title": "Al-Waraqat fi Usul al-Fiqh",
-        "arabicTitle": "الورقات في أصول الفقه",
-        "author": "Imam Abd al-Malik al-Juwayni",
-        "authorArabic": "الإمام عبد الملك الجويني",
-        "discipline": "Usul al-Fiqh",
-        "description": "A foundational introduction to the principles of Islamic jurisprudence.",
-        "source": "https://islamhouse.com/ar/books/244320/"
-      },
-      {
-        "id": "unwan-al-hikam",
-        "title": "Unwan al-Hikam",
-        "arabicTitle": "عنوان الحكم",
-        "author": "Abu al-Fath al-Busti",
-        "authorArabic": "أبو الفتح البستي",
-        "discipline": "Adab",
-        "description": "A classical poem of wisdom and ethical counsel.",
-        "source": "https://www.bibliotheque.nat.tn/CATG/doc/SYRACUSE/6173607"
-      },
-      {
-        "id": "al-rahbiyyah",
-        "title": "Al-Rahbiyyah",
-        "arabicTitle": "بغية الباحث عن جمل الموارث",
-        "author": "Muhammad ibn Ali al-Rahbi",
-        "authorArabic": "محمد بن علي الرحبي",
-        "discipline": "Inheritance",
-        "description": "A didactic poem introducing the Islamic science of inheritance.",
-        "source": "https://islamhouse.com/ar/books/2832286/"
-      },
+      "al-waraqat",
+      "unwan-al-hikam",
+      "al-rahbiyyah",
       "tahawiyyah",
       "qatr-al-nada"
     ]
@@ -125,16 +90,7 @@ export const CURRICULUM: CurriculumLevel[] = [
     "summary": "Advance to longer classical works and systematic study under qualified teachers.",
     "items": [
       "bulugh-al-maram",
-      {
-        "id": "zad-al-mustaqni",
-        "title": "Zad al-Mustaqni",
-        "arabicTitle": "زاد المستقنع في اختصار المقنع",
-        "author": "Musa al-Hajjawi",
-        "authorArabic": "موسى الحجاوي",
-        "discipline": "Fiqh",
-        "description": "A concise advanced manual of Hanbali jurisprudence.",
-        "source": "https://islamhouse.com/ar/books/2832686/"
-      },
+      "zad-al-mustaqni",
       "alfiyyah-ibn-malik"
     ]
   },
@@ -145,47 +101,10 @@ export const CURRICULUM: CurriculumLevel[] = [
     "focus": "Hadith memorization",
     "summary": "A long-term, teacher-guided pathway through authentic narrations, with independent selection and verified citations.",
     "items": [
-      {
-        "id": "sahihayn-agreed",
-        "title": "Hadith agreed upon",
-        "arabicTitle": "المتفق عليه من الصحيحين",
-        "author": "Imam al-Bukhari & Imam Muslim",
-        "authorArabic": "البخاري ومسلم",
-        "discipline": "Hadith",
-        "description": "A planned study collection from narrations found in both Sahih collections.",
-        "sourceLabel": "Reference: Sahih al-Bukhari",
-        "source": "https://sunnah.com/bukhari"
-      },
-      {
-        "id": "bukhari-afrad",
-        "title": "Unique narrations of al-Bukhari",
-        "arabicTitle": "أفراد البخاري",
-        "author": "Imam Muhammad al-Bukhari",
-        "authorArabic": "الإمام محمد البخاري",
-        "discipline": "Hadith",
-        "description": "A planned selection of narrations recorded by al-Bukhari but not in Sahih Muslim.",
-        "source": "https://sunnah.com/bukhari"
-      },
-      {
-        "id": "muslim-afrad",
-        "title": "Unique narrations of Muslim",
-        "arabicTitle": "أفراد مسلم",
-        "author": "Imam Muslim ibn al-Hajjaj",
-        "authorArabic": "الإمام مسلم بن الحجاج",
-        "discipline": "Hadith",
-        "description": "A planned selection of narrations recorded by Muslim but not in Sahih al-Bukhari.",
-        "source": "https://sunnah.com/muslim"
-      },
-      {
-        "id": "zawaid-hadith",
-        "title": "Additional authenticated narrations",
-        "arabicTitle": "الزوائد على الصحيحين",
-        "author": "Selected early hadith collections",
-        "authorArabic": "من كتب السنة",
-        "discipline": "Hadith",
-        "description": "An independently curated study collection from other hadith works, subject to source and grading review.",
-        "source": "https://sunnah.com/"
-      }
+      "sahihayn-agreed",
+      "bukhari-afrad",
+      "muslim-afrad",
+      "zawaid-hadith"
     ]
   }
 ];
