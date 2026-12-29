@@ -317,9 +317,9 @@ export function StudyStage({
             <><span><button type="button" className="inline-flex items-center gap-2 rounded-lg bg-[#205541] px-4 py-3 font-semibold text-white disabled:opacity-50" disabled={isSpeaking} onClick={()=>{
                 if(neural){stopArabic();setNeural(false);setSpeechNote(null);return}
                 setNeural(true);
-                void playArabic(stage.arabicText,speechRate,()=>repeatRef.current,setSpeechNote,()=>setNeural(false));
+                void playArabic(stage.id,speechRate,()=>repeatRef.current,setSpeechNote,()=>setNeural(false));
               }}>{neural?<Square size={15}/>:<Volume2 size={15}/>}{neural?'Stop narration':'Listen in Arabic'}</button></span>
-              <span className="max-w-md">Kareem · Neural voice · First use downloads about 60 MB. Synthetic pronunciation awaits review. <a href="/voice/NOTICE.md" className="underline" target="_blank" rel="noreferrer">Voice credits</a></span>
+              <span className="max-w-md">Kareem · AI narration · Pronunciation awaits scholarly review. <a href="/audio/NOTICE.md" className="underline" target="_blank" rel="noreferrer">Voice credits</a></span>
               {arabicVoices.length > 1 && <label className="flex items-center gap-2">Arabic voice
                 <select value={voiceURI} disabled={isSpeaking} aria-label="Arabic voice" onChange={e => {remember('voice',e.target.value); setVoiceURI(e.target.value)}}
                   className="max-w-[230px] rounded border border-[#CBD3CA] bg-transparent p-1 dark:border-[#2E3E37]">
