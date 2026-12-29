@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { ArrowDown, ArrowRight, BookOpen, ChevronDown, ChevronUp, Flame, GraduationCap, Search, Star, Target, Trophy, X, RotateCcw } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Users, ArrowDown, ArrowRight, BookOpen, ChevronDown, ChevronUp, Flame, GraduationCap, Search, Star, Target, Trophy, X, RotateCcw } from 'lucide-react';
 import { findScholarById, MUSTAWA_LABELS, SCHOLARS } from '../data/scholars';
 import { Discipline, MatnBook, MustawaLevel, PracticeMode, StudentProgress } from '../types';
 import { getOrCreateStageProgress, getRankInfo, getTodayKey } from '../utils/progress';
@@ -11,6 +11,28 @@ function searchKey(value: string) {
   return value.normalize('NFKD').toLowerCase().replace(/\p{M}|ـ/gu, '')
     .replace(/ٱ/g,'ا').replace(/ى/g,'ي').replace(/[’'‘ʼʿʾ]/g,'')
     .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+}
+
+let visitRequest: Promise<number> | undefined;
+function VisitCount() {
+  const [total,setTotal]=useState(0);
+  useEffect(()=>{
+    let active=true;
+    const show=()=>{
+      if(document.visibilityState!=='visible') return;
+      document.removeEventListener('visibilitychange',show);
+      visitRequest ??= fetch('/api/visits',{method:'POST',headers:{'X-Rusukh-Page':'library'}})
+        .then(async response=>{
+          if(!response.ok) throw Error();
+          return (await response.json()).total;
+        }).catch(()=>{visitRequest=undefined;return 0;});
+      visitRequest.then(n=>{if(active && Number.isSafeInteger(n))setTotal(n)});
+    };
+    document.addEventListener('visibilitychange',show);
+    show();
+    return ()=>{active=false;document.removeEventListener('visibilitychange',show)};
+  },[]);
+  return total>0 ? <span title="Homepage visits since 29 December 2026. Repeat visits within 30 minutes usually count once."><Users size={15} aria-hidden="true"/>{total.toLocaleString('en-NG')} {total===1?'visit':'visits'}</span> : null;
 }
 
 interface LibraryViewProps {
@@ -153,7 +175,7 @@ export function LibraryView({
             </button>
           </div>
           <div className="hero-meta">
-            <span><BookOpen size={15}/>{books.length} texts with lessons</span><span><GraduationCap size={16}/>6-level study path</span><span><RotateCcw size={15}/>Spaced review</span>
+            <span><BookOpen size={15}/>{books.length} texts with lessons</span><span><GraduationCap size={16}/>6-level study path</span><span><RotateCcw size={15}/>Spaced review</span><VisitCount/>
           </div>
         </div>
       </section>
